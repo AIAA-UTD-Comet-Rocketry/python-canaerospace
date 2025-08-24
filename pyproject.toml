@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+
+[project]
+name = "canaerospace"
+version = "0.1.0"
+description = "Python implementation of the C++ CANaerospace Speciication ( by www.stockflightsystems.com) and the library by mjs513 https://github.com/mjs513/CANaerospace"
+authors = [{name = "Fred Enrriquez", email = "fenrriquez[at][gmail][com]"}]
+license = {text = "MIT"}
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+"python-can>=4.3; platform_system == 'Linux'",
+"typing-extensions>=4.8",
+]
+
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+
+
+[tool.ruff]
+line-length = 120
+select = ["E","F","I","UP","B","SIM"]
+
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true
+strict = true
