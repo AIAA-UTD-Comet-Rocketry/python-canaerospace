@@ -49,6 +49,7 @@ def pack(data_type: DataType, *values: int | float | bytes) -> bytes:
         case _:
             raise PackingError(f"Unsupported data type: {data_type}")
 
+
 def unpack(data_type: DataType, data: bytes) -> Tuple[int | float, ...]:
     payload = data[:4]
     match data_type:
