@@ -28,7 +28,7 @@ class ECU:
     def register(self, name: str):
         self._params[name] = Parameter(name=name, param_def=self._directory.by_name(name))
 
-    def unregister(self, name: str) -> Parameter | None:
+    def unregister(self, name: str) -> Optional[Parameter]:
         if not self._has_param(name):
             return
         return self._params.pop(name)
@@ -49,14 +49,18 @@ class ECU:
         return frame
 
     def handle_receive(self, frame: CANAeroFrame) -> Optional[Parameter]:
+        """ @TODO Send a message system wide that a new message was received for event driven support"""
         try:
             definition = self._directory.by_id(frame.can_id)
         except KeyError:
             return None  # No available definition for the can_id in the frame
-        param = self._params.get(definition.name)
-        if not param:
+
+        if not self._has_param(definition.name):
             param = Parameter(name=definition.name, param_def=definition)
             self._params[definition.name] = param
+        else:
+            param = self._params.get(definition.name)
+
         param.message_code = frame.message_code
         param.service_code = frame.service_code
         return param
