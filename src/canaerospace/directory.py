@@ -24,7 +24,7 @@ class IdentifierDirectory:
         self._by_id: Dict[int, ParameterDef] = {}
 
     def is_parameter_def_unique(self, param: ParameterDef) -> bool:
-        return param.name in self._by_name or param.can_id in self._by_id
+        return param.name not in self._by_name or param.can_id in self._by_id
 
     def validate_parameter_def_or_raise(self, param: ParameterDef) -> None:
         if not self.is_parameter_def_unique(param):

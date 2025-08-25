@@ -22,8 +22,16 @@ class ECU:
         self._transmitter = transmitter
         self._params: Dict[str, Parameter] = {}
 
-    def register(self, name: str) -> None:
+    def _has_param(self, name: str) -> bool:
+        return name in self._params
+
+    def register(self, name: str):
         self._params[name] = Parameter(name=name, param_def=self._directory.by_name(name))
+
+    def unregister(self, name: str) -> Parameter | None:
+        if not self._has_param(name):
+            return
+        return self._params.pop(name)
 
     def set(self, name: str, *values: int | float) -> CANAeroFrame:
         param = self._params[name]
