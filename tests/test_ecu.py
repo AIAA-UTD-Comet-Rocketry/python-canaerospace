@@ -3,14 +3,7 @@ import unittest
 from src.canaerospace import ECU, CANAeroFrame, DataType
 from src.canaerospace.datatypes import unpack, pack
 from src.canaerospace.directory import default_directory, IdentifierDirectory
-
-
-class FakeTransmitter:
-    def __init__(self):
-        self.frames = []
-
-    def __call__(self, frame):
-        self.frames.append(frame)
+from tests import FakeTransmitter
 
 
 class TestECU(unittest.TestCase):
