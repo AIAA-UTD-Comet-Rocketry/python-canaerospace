@@ -1,6 +1,7 @@
 from __future__ import annotations
 from enum import IntEnum
 
+
 class MessageType(IntEnum):
     EED = 0 # Emergency Event Data (0-127)
     NSH = 1 # High-Priority Node Service (128-199)
@@ -9,6 +10,7 @@ class MessageType(IntEnum):
     UDL = 4 # Low-Priority User-Defined (1800-1899)
     DSD = 5 # Debug Service Data (1900-1999)
     NSL = 6 # Low-Priority Node Service (2000-2031)
+
 
 class DataType(IntEnum):
     NODATA  = 0x00
@@ -46,6 +48,7 @@ class DataType(IntEnum):
     RESVD   = 0x20 # Codes 0x20-0x63 are reserved
     # Codes 0x64-0xFF are to be used in User-Defined DataTypes
 
+
 class ServiceCode(IntEnum):
     IDS = 0 # Identification, response required
     NSS = 1 # Node Synchronisation
@@ -66,6 +69,18 @@ class ServiceCode(IntEnum):
     XSS = 16 # 16~99 Reserved for future use
     UDF = 100 # 100-255 Reserved for User-defined services
 
+
+class TransmissionInterval(IntEnum):
+    US_12_5MS   = 12_500
+    US_25MS     = 25_000
+    US_50MS     = 50_000
+    US_100MS    = 100_000
+    US_200MS    = 200_000
+    US_500MS    = 500_000
+    US_1S    = 1_000_000
+
+
 class NodeServiceCode(IntEnum):
     """CANAerospace Node Services codes"""
+    pass
 

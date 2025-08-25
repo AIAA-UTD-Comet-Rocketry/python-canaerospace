@@ -6,12 +6,14 @@ from .frame import CANAeroFrame
 from .datatypes import pack
 from .directory import IdentifierDirectory, ParameterDef
 
+
 @dataclass
 class Parameter:
     name: str
     param_def: ParameterDef
     message_code: int = 0
     service_code: int = 0
+
 
 class ECU:
     def __init__(self, node_id: int, directory: IdentifierDirectory, transmitter: Callable[[CANAeroFrame], None]):
@@ -28,9 +30,9 @@ class ECU:
         param.message_code = (param.message_code + 1) & 0xFF
 
         frame = CANAeroFrame(
-            can_id = param.param_def.can_id,
-            node_id =self._node_id,
-            data_type = param.param_def.data_type,
+            can_id=param.param_def.can_id,
+            node_id=self._node_id,
+            data_type=param.param_def.data_type,
             service_code=param.service_code,
             message_code=param.message_code,
             data=pack(param.param_def.data_type, *values)
@@ -42,7 +44,7 @@ class ECU:
         try:
             definition = self._directory.by_id(frame.can_id)
         except KeyError:
-            return None # No available definition for the can_id in the frame
+            return None  # No available definition for the can_id in the frame
         param = self._params.get(definition.name)
         if not param:
             param = Parameter(name=definition.name, param_def=definition)
@@ -50,5 +52,3 @@ class ECU:
         param.message_code = frame.message_code
         param.service_code = frame.service_code
         return param
-
-

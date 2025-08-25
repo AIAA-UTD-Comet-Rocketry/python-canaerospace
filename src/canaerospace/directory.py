@@ -1,14 +1,21 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict
+
+from pint.registry import Quantity
+
 from .enums import DataType
+from src.canaerospace.units import unit_map as units
+from src.canaerospace.identifier_distribution.flight_state import get_flight_state_data_parameters
+
 
 @dataclass(frozen=True) # Frozen makes the object instance immutable
 class ParameterDef:
     name: str
     can_id: int
     data_type: DataType
-    unit: str
+    unit: Quantity
+
 
 class IdentifierDirectory:
     """ Holds the identifier distribution. Either default or user-defined"""
@@ -42,13 +49,15 @@ def default_directory() -> IdentifierDirectory():
     # @TODO Add all CANAS 1.7 supported parameters
     # @TODO Add missing CAN messages for rocket purposes
     parameters = [
-        {"name": "pitch", "can_id": 350, "data_type": DataType.FLOAT, "unit": "deg"},
-        {"name": "yaw", "can_id": 351, "data_type": DataType.FLOAT, "unit": "deg"},
-        {"name": "roll", "can_id": 352, "data_type": DataType.FLOAT, "unit": "deg"},
-        {"name": "speed", "can_id": 353, "data_type": DataType.FLOAT, "unit": "m/s"},
-        {"name": "accel", "can_id": 354, "data_type": DataType.FLOAT, "unit": "m/s^2"},
-        {"name": "aoa", "can_id": 355, "data_type": DataType.FLOAT, "unit": "deg"},
+        {"name": "pitch", "can_id": 350, "data_type": DataType.FLOAT, "unit": units.get("degree")},
+        {"name": "yaw", "can_id": 351, "data_type": DataType.FLOAT, "unit": units.get("degree")},
+        {"name": "roll", "can_id": 352, "data_type": DataType.FLOAT, "unit": units.get("degree")},
+        {"name": "speed", "can_id": 353, "data_type": DataType.FLOAT, "unit": units.get("meter_per_second")},
+        {"name": "accel", "can_id": 354, "data_type": DataType.FLOAT, "unit": units.get("meter_second_square")},
+        {"name": "aoa", "can_id": 355, "data_type": DataType.FLOAT, "unit": units.get("degree")},
     ]
+
+    parameters += get_flight_state_data_parameters()
 
     # Add all supported parameters
     for param in parameters:
