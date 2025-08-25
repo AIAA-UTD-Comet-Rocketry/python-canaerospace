@@ -25,6 +25,7 @@ class TTSlot:
     """A transmission slot within a minor time frame"""
     phase: str  # 'A', 'B', etc
     index: int  # 0, 1, etc
+    byte: Optional[int]  # For multi-bytes messages
     param_name: str
     unit: Quantity
     can_id: int
