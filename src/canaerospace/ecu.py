@@ -37,13 +37,13 @@ class ECU:
         param = self._params[name]
         param.message_code = (param.message_code + 1) & 0xFF
 
-        frame = CANAeroFrame(
+        frame = CANAeroFrame.build(
             can_id=param.param_def.can_id,
             node_id=self._node_id,
             data_type=param.param_def.data_type,
             service_code=param.service_code,
             message_code=param.message_code,
-            data=pack(param.param_def.data_type, *values)
+            values=values
         )
         self._transmitter(frame)
         return frame

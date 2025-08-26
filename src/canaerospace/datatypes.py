@@ -6,13 +6,16 @@ from .enums import DataType
 # As per CANAS 1.7 Spec - Use Big Endian (BE) for wire-representation
 BE = ">"
 
+
 class PackingError(Exception):
     pass
 
+
 def pack(data_type: DataType, *values: int | float | bytes) -> bytes:
+    """Pack data into bytes, and pad values with less than 4 bytes with 0x00"""
     match data_type:
         case DataType.NODATA:
-            return b"\x00\x00\x00\x00" # 4 empty bytes
+            return b"\x00\x00\x00\x00"  # 4 empty bytes
 
         case DataType.FLOAT:
             return struct.pack(BE + "f", float(values[0]))
@@ -23,7 +26,7 @@ def pack(data_type: DataType, *values: int | float | bytes) -> bytes:
             return struct.pack(BE + "I", int(values[0]))
 
         case DataType.SHORT:
-            return struct.pack(BE + "h", int(values[0])) + b"\x00\x00" # Pad to 4 bytes
+            return struct.pack(BE + "h", int(values[0])) + b"\x00\x00"  # Pad to 4 bytes
         case DataType.USHORT:
             return struct.pack(BE + "H", int(values[0])) + b"\x00\x00"
 
@@ -50,13 +53,13 @@ def pack(data_type: DataType, *values: int | float | bytes) -> bytes:
             raise PackingError(f"Unsupported data type: {data_type}")
 
 
-def unpack(data_type: DataType, data: bytes) -> Tuple[int | float, ...]:
+def unpack(data_type: DataType, data: bytes, precision: int = 2) -> Tuple[int | float, ...]:
     payload = data[:4]
     match data_type:
         case DataType.NODATA:
             return ()
         case DataType.FLOAT:
-            return (struct.unpack(BE + "f", payload)[0],)
+            return (round(struct.unpack(BE + "f", payload)[0],precision),)  # round floats to precision=2
         case DataType.LONG:
             return (struct.unpack(BE + "i", payload)[0],)
         case DataType.ULONG:
@@ -76,6 +79,6 @@ def unpack(data_type: DataType, data: bytes) -> Tuple[int | float, ...]:
             use_format = "bbbb" if data_type is DataType.UCHAR2 else "BBBB"
             return struct.unpack(BE + use_format, payload)
         case DataType.DOUBLEH | DataType.DOUBLEL:
-            return (struct.unpack(BE + "I", payload)[0],)
+            return (round(struct.unpack(BE + "I", payload)[0], precision),)
         case _:
             raise PackingError(f"Unsupported DataType: {data_type}. Can't unpack")

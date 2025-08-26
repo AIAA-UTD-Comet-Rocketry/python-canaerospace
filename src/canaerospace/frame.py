@@ -1,5 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
+from typing import Tuple
+
 from .enums import DataType
 from .datatypes import pack, unpack
 
@@ -8,12 +10,12 @@ from .datatypes import pack, unpack
 # __slots__ becomes reserved and cannot be in the class or a TypeError is raised
 @dataclass(slots=True)
 class CANAeroFrame:
-    can_id: int # 11 or 29 (FD) bit identifier
+    can_id: int  # 11 or 29 (FD) bit identifier
     node_id: int
     data_type: DataType
     service_code: int
     message_code: int
-    data: bytes # Exactly 4 bytes!
+    data: bytes  # Exactly 4 bytes!
 
     @staticmethod
     def valid_can_data(can_data: bytes):
@@ -54,8 +56,8 @@ class CANAeroFrame:
         self.validate_data_packet_length_or_raise()
 
     @classmethod
-    def build(cls, *, can_id: int, node_id: int, data_type: DataType, service_code: int, message_code: int, values: tuple[int|float, ...] = ()) -> CANAeroFrame:
-        payload = pack(data_type=data_type, *values)
+    def build(cls, *, can_id: int, node_id: int, data_type: DataType, service_code: int, message_code: int, values: tuple[int | float, ...] = ()) -> CANAeroFrame:
+        payload = pack(data_type, *values)
         return cls(can_id, node_id, data_type, service_code, message_code, payload)
 
     def encode(self) -> bytes:
@@ -81,11 +83,14 @@ class CANAeroFrame:
     @classmethod
     def decode(cls, can_id: int, raw8: bytes) -> CANAeroFrame:
         CANAeroFrame.validate_can_data_or_raise(raw8)
-        node_id, raw_type, service_code, message_code, data  = raw8
+        node_id, raw_type, service_code, message_code = raw8[0:4]
         data_type = DataType(raw_type)
-        data = data[4:8] # Force the data packet to be bytes 4..7
+        data = raw8[4:8]  # Force the data packet to be bytes 4..7
 
         return cls(can_id, node_id, data_type, service_code, message_code, data)
 
-    def values(self) -> type[int|float, ...]:
+    def values(self) -> tuple[int | float, ...]:
         return unpack(self.data_type, self.data)
+
+    def value(self):
+        return self.values()[0]
