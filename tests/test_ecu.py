@@ -43,17 +43,16 @@ class TestECU(unittest.TestCase):
         self.assertEqual(len(self.transmitter.frames), 1)
         frame = self.transmitter.frames[0]
         self.assertEqual(frame.can_id, self.ecu._directory.by_name('pitch').can_id)
-        # @TODO Adjust the frame unpacking precision so tests don't have to round to match values
-        self.assertEqual(round(unpack(frame.data_type, frame.data)[0],2), 0.69)
+        self.assertEqual(frame.value(), 0.69)
 
     def test_handle_receive_nofail(self):
-        frame = CANAeroFrame(
+        frame = CANAeroFrame.build(
             can_id=999,
             node_id=1,
             data_type=DataType.FLOAT,
             service_code=0,
             message_code=0,
-            data=pack(DataType.FLOAT, 4.20)
+            values=(4.20,)
         )
         param = self.ecu.handle_receive(frame)
         self.assertIsNone(param)
@@ -61,18 +60,19 @@ class TestECU(unittest.TestCase):
     def test_handle_receive(self):
         self.ecu.register("pitch")
         real_param = self.ecu._directory.by_name('pitch')
-        frame = CANAeroFrame(
+        frame = CANAeroFrame.build(
             can_id=real_param.can_id,
             node_id=1,
             data_type=real_param.data_type,
             service_code=99,
             message_code=99,
-            data=pack(real_param.data_type, 4.20)
+            values=(0.69,)
         )
         received_param = self.ecu.handle_receive(frame)
         self.assertIsNotNone(received_param)
         self.assertEqual(received_param.service_code, 99)
         self.assertEqual(received_param.message_code, 99)
+        self.assertEqual(frame.value(), 0.69)
 
 
 if __name__ == '__main__':
