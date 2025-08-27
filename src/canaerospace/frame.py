@@ -31,6 +31,8 @@ class CANAeroFrame:
         return 0 <= self.message_code <= 255
 
     def valid_data_packet_length(self):
+        if self.data_type == DataType.NODATA:
+            return True  # NODATA does not have data hence can't validate to 4 bytes
         return len(self.data) == 4
 
     def validate_node_id_or_raise(self):

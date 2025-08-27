@@ -23,7 +23,7 @@ _slots = [
     {"prefix": "D", "index": 0, "byte": 3, "parameter": param.by_name("baro_correction"), "interval": us100ms},
     {"prefix": "D", "index": 0, "byte": 4, "parameter": param.by_name("baro_corrected_altitude"), "interval": us100ms},
     {"prefix": "D", "index": 0, "byte": 5, "parameter": param.by_name("standard_altitude"), "interval": us100ms},
-
+    #  @TODO Complete adding the slots from the documentation
 
     
 ]

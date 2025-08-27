@@ -11,6 +11,7 @@ if 'mach' not in ureg:
 def get_unit_map() -> Dict[str, ureg.Quantity]:
     return {
         "norm": ureg.dimensionless,
+        "gravity": ureg.meter_per_second_squared,
         "grams": ureg.gram,
         "degree": ureg.degree,
         "degree_per_second": (ureg.degree / ureg.second),
