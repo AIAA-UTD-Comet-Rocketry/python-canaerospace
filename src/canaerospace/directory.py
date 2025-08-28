@@ -1,6 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Dict
+from typing import Dict, Optional
 
 from pint.registry import Quantity
 
@@ -24,7 +24,7 @@ class IdentifierDirectory:
         self._by_id: Dict[int, ParameterDef] = {}
 
     def is_parameter_def_unique(self, param: ParameterDef) -> bool:
-        return param.name not in self._by_name or param.can_id in self._by_id
+        return param.name not in self._by_name and param.can_id not in self._by_id
 
     def validate_parameter_def_or_raise(self, param: ParameterDef) -> None:
         if not self.is_parameter_def_unique(param):
@@ -35,10 +35,16 @@ class IdentifierDirectory:
         self._by_name[param.name] = param
         self._by_id[param.can_id] = param
 
-    def by_name(self, name: str) -> ParameterDef:
+    def by_name_safe(self, name: str) -> Optional[ParameterDef]:
+        return self._by_name.get(name, None)
+
+    def by_id_safe(self, can_id: int) -> Optional[ParameterDef]:
+        return self._by_id.get(can_id, None)
+
+    def by_name(self, name: str) -> Optional[ParameterDef]:
         return self._by_name[name]
 
-    def by_id(self, can_id: int) -> ParameterDef:
+    def by_id(self, can_id: int) -> Optional[ParameterDef]:
         return self._by_id[can_id]
 
 

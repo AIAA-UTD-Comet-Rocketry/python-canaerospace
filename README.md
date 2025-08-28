@@ -44,8 +44,13 @@ class MyTest(unittest.TestCase):
         # self.tearDown executed automatically before returning
 
     @unittest.expectedFailure
-    def test_for_raises(self):
+    def test_for_raises_printing_failure(self):
+        # The error trace is printed
         execute_method_that_raises_error()
-        #  if unittest reaches here, the test fails otherwise it passes
+
+    def test_for_raises_silent(self):
+        with unittest.assertRaises(PackingError):
+            execute_method_that_raises_error()
+            # The trace will be hidden in this case. 
 ```
 

@@ -1,10 +1,10 @@
-from typing import Dict
-
 from src.canaerospace import DataType
 from src.canaerospace.units import unit_map as units
 
 
-def get_flight_state_data_parameters():
+#  @TODO Replace the norms unit with the correct unit per parameter
+def get_flight_controls_parameters():
+    """Flight controls data, CANAS 17 5.2"""
     return [
         {"name": "roll_control_position", "can_id": 401, "data_type": DataType.FLOAT, "unit": units.get("norm")},
         {"name": "lateral_stick_trim_position_command", "can_id": 402, "data_type": DataType.FLOAT, "unit": units.get("norm")},

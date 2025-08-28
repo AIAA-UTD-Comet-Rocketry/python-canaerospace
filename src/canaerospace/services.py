@@ -4,6 +4,7 @@ from typing import Callable, Dict, Optional
 from .enums import DataType, ServiceCode
 from .frame import CANAeroFrame
 
+
 @dataclass
 class IDSInfo:
     node_id: int
@@ -11,6 +12,7 @@ class IDSInfo:
     sw_rev: int = 0
     identifier_distribution: int = 0
     header_type: int = 0
+
 
 class NodeServiceHandler:
 
@@ -22,8 +24,8 @@ class NodeServiceHandler:
         self._handlers: Dict[int, Callable[[CANAeroFrame], Optional[CANAeroFrame]]] = {
             int(ServiceCode.IDS): self._handle_ids,
             int(ServiceCode.NSS): self._handle_nss,
+            int(ServiceCode.NIS): self._handle_nis,
             int(ServiceCode.CSS): self._handle_css,
-            int(ServiceCode.DIS): self._handle_dis,
             # @TODO Add the rest of the ServiceCodes in CANAS 17
         }
 
