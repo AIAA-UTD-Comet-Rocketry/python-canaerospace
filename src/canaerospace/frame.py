@@ -1,6 +1,10 @@
 from __future__ import annotations
+
+import ctypes
 from dataclasses import dataclass
 from typing import Tuple
+
+from can import Message
 
 from .enums import DataType
 from .datatypes import pack, unpack
