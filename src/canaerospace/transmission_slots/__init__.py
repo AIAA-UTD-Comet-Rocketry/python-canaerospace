@@ -1,5 +1,6 @@
-from src.canaerospace.enums import TransmissionInterval, DataType
+from src.canaerospace.enums import TransmissionInterval
 from src.canaerospace.directory import default_directory, IdentifierDirectory
+from src.canaerospace.transmission import TTSlot, TTEntry
 
 us12_5ms = TransmissionInterval.US_12_5MS
 us100ms = TransmissionInterval.US_100MS
@@ -24,6 +25,21 @@ _slots = [
     {"prefix": "D", "index": 0, "byte": 4, "parameter": param.by_name("baro_corrected_altitude"), "interval": us100ms},
     {"prefix": "D", "index": 0, "byte": 5, "parameter": param.by_name("standard_altitude"), "interval": us100ms},
     #  @TODO Complete adding the slots from the documentation
-
-    
 ]
+
+
+def build_entries_for_builder(builder):
+    entries = []
+    for slot in _slots:
+        tts = TTSlot(
+            phase=slot["parameter"],
+            index=slot['index'],
+            byte=slot.get('byte', None),
+            param_name=slot['parameter'].name,
+            unit=slot['parameter'].unit,
+            can_id=slot['parameter'].can_id,
+            data_type=slot['parameter'].data_type
+        )
+        entry = TTEntry(slot=tts, interval=slot['interval'], build_frame=builder(slot['parameter'].can_id))
+        entries.append(entry)
+    return entries

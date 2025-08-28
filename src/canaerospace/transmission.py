@@ -33,7 +33,7 @@ class TTSlot:
 
     @property
     def key(self) -> str:
-        return f"{self.phase}_{self.index}"
+        return f"{self.phase}_{self.index}_{self.byte or 0}"
 
 
 @dataclass
@@ -89,14 +89,14 @@ from src.canaerospace import directory
 from 
 def build_pitch_frame() -> Optional[CANAeroFrame]:
     param = directory.by_name("pitch")
-    val = your_sensor.read_pitch_deg()
-    return CANAeroFrame(
+    val:float = your_sensor.read_pitch_deg()
+    return CANAeroFrame.build(
         can_id=param.can_id,
         node_id=param.node_id,
         data_type=param.data_type,
         service_code=service_code, 
         message_code=param.message_code,
-        data=pack(DataType.FLOAT, float(val)),
+        values=val
     )
 
 
