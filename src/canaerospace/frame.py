@@ -1,13 +1,28 @@
 from __future__ import annotations
-
-import ctypes
 from dataclasses import dataclass
-from typing import Tuple
-
-from can import Message
+from typing import Optional
 
 from .enums import DataType
 from .datatypes import pack, unpack
+
+
+@dataclass(frozen=True)
+class CANASMessageData:
+    type: DataType
+    length: int
+    data: bytes  # The result of calling encode()
+
+
+@dataclass(slots=True)
+class CANASMessage:
+    can_id: int
+    data: CANASMessageData
+    node_id: int
+    service_code: int
+    message_code: int
+    timestamp: Optional[int] = 0
+    channel: Optional[str] = ''
+    is_rx: Optional[bool] = False
 
 
 # slots=True forces immutability by forcing a new instance to be returned every call
@@ -20,6 +35,24 @@ class CANAeroFrame:
     service_code: int
     message_code: int
     data: bytes  # Exactly 4 bytes!
+
+    @property
+    def can_message(self):
+        return CANASMessage(
+            can_id=self.can_id,
+            data=self.can_data,
+            node_id = self.node_id,
+            service_code = self.service_code,
+            message_code = self.message_code
+        )
+
+    @property
+    def can_data(self):
+        return CANASMessageData(
+            type = self.data_type,
+            length = len(self.data),
+            data = self.encode()
+        )
 
     @staticmethod
     def valid_can_data(can_data: bytes):
@@ -62,7 +95,8 @@ class CANAeroFrame:
         self.validate_data_packet_length_or_raise()
 
     @classmethod
-    def build(cls, *, can_id: int, node_id: int, data_type: DataType, service_code: int, message_code: int, values: tuple[int | float, ...] = ()) -> CANAeroFrame:
+    def build(cls, *, can_id: int, node_id: int, data_type: DataType, service_code: int, message_code: int,
+              values: tuple[int | float, ...] = ()) -> CANAeroFrame:
         payload = pack(data_type, *values)
         return cls(can_id, node_id, data_type, service_code, message_code, payload)
 
