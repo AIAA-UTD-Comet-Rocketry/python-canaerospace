@@ -1,5 +1,5 @@
 from __future__ import annotations
-from enum import IntEnum
+from enum import IntEnum, Enum
 
 
 class MessageType(IntEnum):
@@ -100,3 +100,22 @@ class ErrorCode(IntEnum):
 class NodeServiceCode(IntEnum):
     """CANAerospace Node Services codes"""
     pass
+
+
+class CANAeroMessageTypeID(Enum):
+    EMERGENCY_EVENTS    = (0, 127)
+    NODE_SERVICE_HIGH   = (128, 199)
+    USER_DEFINED_HIGH   = (200, 299)
+    NORMAL_OPERATION    = (300, 1799)
+    USER_DEFINED_LOW    = (1800, 1899)
+    DEBUG_SERVICE       = (1900, 1999)
+    NODE_SERVICE_LOW    = (2000, 2031)
+
+class MessageGroupID(Enum):
+    WTF = 0
+    PARAMETER = 1
+    SERVICE = 2
+
+class CANAeroServiceChannelID(Enum):
+    SERVICE_CHANNEL_HIGH = (0, 35)
+    SERVICE_CHANNEL_LOW = (100, 115)
