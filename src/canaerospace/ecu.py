@@ -26,7 +26,8 @@ class ECU:
         return name in self._params
 
     def register(self, name: str):
-        self._params[name] = Parameter(name=name, param_def=self._directory.by_name(name))
+        self._params[name] = Parameter(
+            name=name, param_def=self._directory.by_name(name))
 
     def unregister(self, name: str) -> Optional[Parameter]:
         if not self._has_param(name):

@@ -9,7 +9,8 @@ from .driver import CANFrame, CANFilterConfig, BusAdapter
 from .enums import CANAeroServiceChannelID
 from .protocols import HookCallback
 
-BROADCAST_NODE_ID: int = 0  # When a message needs to be sent to everyone, it needs to be sent to node 0
+# When a message needs to be sent to everyone, it needs to be sent to node 0
+BROADCAST_NODE_ID: int = 0
 MAX_NODES: int = 255
 IFACE_COUNT_MAX: int = 8
 DUMP_BUF_LEN: int = 50
@@ -57,6 +58,7 @@ TimestampFn = Callable[[], int]  # microseconds
 SendFn = Callable[[], int]  # microseconds
 FilterFn = Callable[[], int]  # microseconds
 
+
 @dataclass
 class CANAeroConfig:
     bus: BusAdapter
@@ -82,8 +84,9 @@ class CANAeroConfig:
 
     def is_service_channel_valid(self):
         return (
-                CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[0] <= self.service_channel <= CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[1] or
-                CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[0] <= self.service_channel <= CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[1]
+            CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[0] <= self.service_channel <= CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[1] or
+            CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[
+                0] <= self.service_channel <= CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[1]
         )
 
     @staticmethod
@@ -115,6 +118,7 @@ class CANAeroConfig:
 
         return True
 
+
 @dataclass
 class Instance:
     config: CANAeroConfig
@@ -137,6 +141,3 @@ class Instance:
 
     def set_filters(self, iface: int, filters: list[CANFilterConfig]) -> int:
         return self.config.bus.set_filters(iface, filters)
-
-
-

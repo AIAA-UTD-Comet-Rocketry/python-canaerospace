@@ -86,7 +86,7 @@ class TTScheduler:
 """
 How to use
 from src.canaerospace import directory
-from 
+from
 def build_pitch_frame() -> Optional[CANAeroFrame]:
     param = directory.by_name("pitch")
     val:float = your_sensor.read_pitch_deg()
@@ -94,7 +94,7 @@ def build_pitch_frame() -> Optional[CANAeroFrame]:
         can_id=param.can_id,
         node_id=param.node_id,
         data_type=param.data_type,
-        service_code=service_code, 
+        service_code=service_code,
         message_code=param.message_code,
         values=val
     )

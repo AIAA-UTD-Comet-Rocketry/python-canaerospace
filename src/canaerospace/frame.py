@@ -41,17 +41,17 @@ class CANAeroFrame:
         return CANASMessage(
             can_id=self.can_id,
             data=self.can_data,
-            node_id = self.node_id,
-            service_code = self.service_code,
-            message_code = self.message_code
+            node_id=self.node_id,
+            service_code=self.service_code,
+            message_code=self.message_code
         )
 
     @property
     def can_data(self):
         return CANASMessageData(
-            type = self.data_type,
-            length = len(self.data),
-            data = self.encode()
+            type=self.data_type,
+            length=len(self.data),
+            data=self.encode()
         )
 
     @staticmethod

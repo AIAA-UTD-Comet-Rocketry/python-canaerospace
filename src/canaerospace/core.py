@@ -20,12 +20,14 @@ class MessageGroup:
                 MessageGroup.range_inclusive(msg_id, *CANAeroMessageTypeID.USER_DEFINED_HIGH.value) or
                 MessageGroup.range_inclusive(msg_id, *CANAeroMessageTypeID.NORMAL_OPERATION.value) or
                 MessageGroup.range_inclusive(msg_id, *CANAeroMessageTypeID.USER_DEFINED_LOW.value) or
-                MessageGroup.range_inclusive(msg_id, *CANAeroMessageTypeID.DEBUG_SERVICE.value)
+                MessageGroup.range_inclusive(
+                    msg_id, *CANAeroMessageTypeID.DEBUG_SERVICE.value)
         ):
             return MessageGroupID.PARAMETER
         if (
             MessageGroup.range_inclusive(msg_id, *CANAeroMessageTypeID.NODE_SERVICE_HIGH.value) or
-            MessageGroup.range_inclusive(msg_id, *CANAeroMessageTypeID.NODE_SERVICE_LOW.value)
+            MessageGroup.range_inclusive(
+                msg_id, *CANAeroMessageTypeID.NODE_SERVICE_LOW.value)
         ):
             return MessageGroupID.SERVICE
 
@@ -44,4 +46,3 @@ class MessageGroup:
         elif diff >= 127:
             return diff - 256
         return diff
-

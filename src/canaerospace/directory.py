@@ -27,6 +27,7 @@ class ParameterDef:
 
 class IdentifierDirectory:
     """ Holds the identifier distribution. Either default or user-defined"""
+
     def __init__(self) -> None:
         self._by_name: Dict[str, ParameterDef] = {}
         self._by_id: Dict[int, ParameterDef] = {}
@@ -36,7 +37,8 @@ class IdentifierDirectory:
 
     def validate_parameter_def_or_raise(self, param: ParameterDef) -> None:
         if not self.is_parameter_def_unique(param):
-            raise ValueError(f"Duplicate name {param.name} or CAN-ID {param.can_id} in directory")
+            raise ValueError(f"Duplicate name {
+                             param.name} or CAN-ID {param.can_id} in directory")
 
     def add(self, param: ParameterDef) -> None:
         self.validate_parameter_def_or_raise(param)
@@ -101,4 +103,3 @@ def default_directory(configuration: Optional[IdentifierDistributionConfiguratio
         directory.add(ParameterDef(**param))
 
     return directory
-

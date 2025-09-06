@@ -43,8 +43,10 @@ class TestDataTypes(unittest.TestCase):
     def test_double_halves(self):
         hi = 0xFEF00000
         lo = 0x00000000
-        self.assertEqual(unpack(DataType.DOUBLEH, pack(DataType.DOUBLEH, hi)), (hi,))
-        self.assertEqual(unpack(DataType.DOUBLEL, pack(DataType.DOUBLEL, lo)), (lo,))
+        self.assertEqual(
+            unpack(DataType.DOUBLEH, pack(DataType.DOUBLEH, hi)), (hi,))
+        self.assertEqual(
+            unpack(DataType.DOUBLEL, pack(DataType.DOUBLEL, lo)), (lo,))
 
     def test_invalid_type(self):
         with self.assertRaises(PackingError):

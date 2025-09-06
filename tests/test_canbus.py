@@ -13,7 +13,8 @@ class TestCANAeroFrameBus(unittest.TestCase):
         self.bus = VirtualBus(
             channel=self.bus_channel,
             bustype=self.bus_type,
-            receive_own_messages=True  # Without this the tests will fail as the virtual bus will NOT receive the messages it sends.
+            # Without this the tests will fail as the virtual bus will NOT receive the messages it sends.
+            receive_own_messages=True
         )
 
     def tearDown(self):
@@ -34,7 +35,8 @@ class TestCANAeroFrameBus(unittest.TestCase):
         received: CANASMessage = self.bus.recv(timeout=1.0)
         self.assertIsNotNone(received, "No Message Received")
         # Arbitration_id === CAN-ID
-        rcvd_frame = CANAeroFrame.decode(received.can_id, received.data.data)  # Convert received.data.data to received.message.data
+        # Convert received.data.data to received.message.data
+        rcvd_frame = CANAeroFrame.decode(received.can_id, received.data.data)
         self.assertEqual(rcvd_frame.can_id, 0x01)
         self.assertEqual(rcvd_frame.node_id, 0xAF)
         self.assertEqual(rcvd_frame.data_type, DataType.FLOAT)
@@ -77,8 +79,10 @@ class TestCANAeroFrameBus(unittest.TestCase):
             self.assertIsNotNone(msg, 'No Message Received')
             recvd_frames.append(CANAeroFrame.decode(msg.can_id, msg.data.data))
 
-        self.assertEqual(len(frames), len(recvd_frames))  # We received the same amount we sent
-        for sent, received in zip(frames, recvd_frames):  # zip makes a tuple from positional values of the given iterables (frames[i], recvd_frames)
+        # We received the same amount we sent
+        self.assertEqual(len(frames), len(recvd_frames))
+        # zip makes a tuple from positional values of the given iterables (frames[i], recvd_frames)
+        for sent, received in zip(frames, recvd_frames):
             self.assertEqual(sent, received)
 
     def test_no_message_timeout(self):

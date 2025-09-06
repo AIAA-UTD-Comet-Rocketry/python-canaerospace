@@ -19,11 +19,13 @@ class TestDirectory(unittest.TestCase):
         self.default_dir: IdentifierDirectory = default_directory()
 
     def test_default_directory_contains_basic_params(self):
-        basic = ['static_pressure', 'port_side_angle_of_attack', 'starbord_side_angle_of_attack']
+        basic = ['static_pressure', 'port_side_angle_of_attack',
+                 'starbord_side_angle_of_attack']
         for p in basic:
             self.assertIsNotNone(self.default_dir.by_name(p))
             self.assertIsInstance(self.default_dir.by_name(p).can_id, int)
-            self.assertEqual(self.default_dir.by_name(p).data_type, DataType.FLOAT)
+            self.assertEqual(self.default_dir.by_name(
+                p).data_type, DataType.FLOAT)
 
     def test_default_directory_invalid_param(self):
         self.assertIsNone(self.default_dir.by_name_safe('i-do-not-exist'))
@@ -70,7 +72,8 @@ class TestSectionDirectories(unittest.TestCase):
             expected = self.expected.get(k, None)
             self.assertIsNotNone(expected)
             for p in expected:
-                self.assertIn(p, map(lambda x: x['name'], self.sections[k]))  # Convert the sections from objects to array of strings and see if p exists in it
+                # Convert the sections from objects to array of strings and see if p exists in it
+                self.assertIn(p, map(lambda x: x['name'], self.sections[k]))
 
 
 if __name__ == '__main__':

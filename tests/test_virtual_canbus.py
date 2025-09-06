@@ -29,4 +29,3 @@ class TestCANAeroFrame(unittest.TestCase):
         self.bus.send(self.frame.encode())
         received = self.bus.recv()
         self.assertIsNotNone(received)
-

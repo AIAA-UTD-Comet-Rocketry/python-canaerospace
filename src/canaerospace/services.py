@@ -16,7 +16,7 @@ class IDSInfo:
 
 class NodeServiceHandler:
 
-    def __init__(self, callback: Callable[[CANAeroFrame], None], node_id: int, channel_base: int = 0x080 ) -> None:
+    def __init__(self, callback: Callable[[CANAeroFrame], None], node_id: int, channel_base: int = 0x080) -> None:
         self._callback = callback
         self._node_id = node_id
         self._channel_base = channel_base
@@ -39,13 +39,13 @@ class NodeServiceHandler:
         fn = self._handlers.get(request.service_code)
         if fn is None:
             # @TODO Implement Logging and log this missing request handler
-            return # No handler for that service code
+            return  # No handler for that service code
         resp = fn(request)
         if resp:
             self._callback(resp)
 
     @staticmethod
-    def _reply(request: CANAeroFrame, *, data_type: DataType, service_code: int, message_code:int, payload: bytes) -> CANAeroFrame:
+    def _reply(request: CANAeroFrame, *, data_type: DataType, service_code: int, message_code: int, payload: bytes) -> CANAeroFrame:
         """Build a reply frame for Services that require / use replies"""
         return CANAeroFrame(
             can_id=request.can_id + 1,
@@ -57,7 +57,8 @@ class NodeServiceHandler:
         )
 
     def _handle_ids(self, request: CANAeroFrame) -> CANAeroFrame:
-        payload = bytes([self._ids.hw_rev, self._ids.sw_rev, self._ids.identifier_distribution, self._ids.header_type])
+        payload = bytes([self._ids.hw_rev, self._ids.sw_rev,
+                        self._ids.identifier_distribution, self._ids.header_type])
         return self._reply(
             request=request,
             data_type=DataType.UCHAR4,
@@ -71,7 +72,7 @@ class NodeServiceHandler:
             data_type=DataType.NODATA,
             service_code=int(ServiceCode.NSS),
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00" # NSS does not return data
+            payload=b"\0x00\0x00\0x00\0x00"  # NSS does not return data
         )
 
     def _handle_dds(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -80,7 +81,7 @@ class NodeServiceHandler:
             data_type=DataType.LONG,
             service_code=int(ServiceCode.DDS),
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00" # The response can be -2, -1, 0, 1 as per CANAS 17
+            payload=b"\0x00\0x00\0x00\0x00"  # The response can be -2, -1, 0, 1 as per CANAS 17
         )
 
     def _handle_dus(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -89,7 +90,7 @@ class NodeServiceHandler:
             data_type=DataType.LONG,
             service_code=int(ServiceCode.DUS),
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00" # Response can be -1, 0 as per CANAS 17
+            payload=b"\0x00\0x00\0x00\0x00"  # Response can be -1, 0 as per CANAS 17
         )
 
     def _handle_scs(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -98,7 +99,7 @@ class NodeServiceHandler:
             data_type=request.data_type,
             service_code=int(ServiceCode.SCS),
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00" # Response is user defined
+            payload=b"\0x00\0x00\0x00\0x00"  # Response is user defined
         )
 
     def _handle_css(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -116,7 +117,7 @@ class NodeServiceHandler:
             data_type=DataType.NODATA,
             service_code=int(ServiceCode.TIS),
             message_code=0,
-            payload=b"\0x00\0x00\0x00\0x00" # No Data
+            payload=b"\0x00\0x00\0x00\0x00"  # No Data
         )
 
     def _handle_fps(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -124,8 +125,8 @@ class NodeServiceHandler:
             request=request,
             data_type=DataType.NODATA,
             service_code=int(ServiceCode.FPS),
-            message_code=0, # 0 OK, -3 = invalid security code
-            payload=b"\0x00\0x00\0x00\0x00" # No Data
+            message_code=0,  # 0 OK, -3 = invalid security code
+            payload=b"\0x00\0x00\0x00\0x00"  # No Data
         )
 
     def _handle_sts(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -134,7 +135,7 @@ class NodeServiceHandler:
             data_type=DataType.NODATA,
             service_code=int(ServiceCode.STS),
             message_code=0,
-            payload=b"\0x00\0x00\0x00\0x00" # No Data
+            payload=b"\0x00\0x00\0x00\0x00"  # No Data
         )
 
     def _handle_fss(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -142,8 +143,8 @@ class NodeServiceHandler:
             request=request,
             data_type=DataType.NODATA,
             service_code=int(ServiceCode.FSS),
-            message_code=0, # 0 OK, -6 out of range
-            payload=b"\0x00\0x00\0x00\0x00" # No Data
+            message_code=0,  # 0 OK, -6 out of range
+            payload=b"\0x00\0x00\0x00\0x00"  # No Data
         )
 
     def _handle_tcs(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -152,7 +153,7 @@ class NodeServiceHandler:
             data_type=request.data_type,
             service_code=int(ServiceCode.TCS),
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00" # No Data
+            payload=b"\0x00\0x00\0x00\0x00"  # No Data
         )
 
     def _handle_bss(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -160,8 +161,8 @@ class NodeServiceHandler:
             request=request,
             data_type=DataType.NODATA,
             service_code=int(ServiceCode.BSS),
-            message_code=-1, # Only returned when it fails
-            payload=b"\0x00\0x00\0x00\0x00" # No Data
+            message_code=-1,  # Only returned when it fails
+            payload=b"\0x00\0x00\0x00\0x00"  # No Data
         )
 
     def _handle_nis(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -169,8 +170,8 @@ class NodeServiceHandler:
             request=request,
             data_type=DataType.NODATA,
             service_code=int(ServiceCode.NIS),
-            message_code=0, # 0 OK, -6 out of range
-            payload=b"\0x00\0x00\0x00\0x00" # No Data
+            message_code=0,  # 0 OK, -6 out of range
+            payload=b"\0x00\0x00\0x00\0x00"  # No Data
         )
 
     def _handle_mis(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -179,7 +180,7 @@ class NodeServiceHandler:
             data_type=request.data_type,
             service_code=int(ServiceCode.MIS),
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00" # No Data
+            payload=b"\0x00\0x00\0x00\0x00"  # No Data
         )
 
     def _handle_mcs(self, request: CANAeroFrame) -> CANAeroFrame:
@@ -196,6 +197,6 @@ class NodeServiceHandler:
             request=request,
             data_type=DataType.NODATA,
             service_code=int(ServiceCode.DIS),
-            message_code=0, # 0 OK, -6 out of range
+            message_code=0,  # 0 OK, -6 out of range
             payload=b"\0x00\0x00\0x00\0x00"
         )

@@ -23,7 +23,8 @@ class FrameTest(unittest.TestCase):
         self.assertEqual(encoded, self.encoded)
 
     def test_decode(self):
-        decoded: CANAeroFrame = CANAeroFrame.decode(self.decoded.can_id, self.encoded)
+        decoded: CANAeroFrame = CANAeroFrame.decode(
+            self.decoded.can_id, self.encoded)
         self.assertEqual(decoded, self.decoded)
         self.assertEqual(decoded.value(), 0.75)
 
