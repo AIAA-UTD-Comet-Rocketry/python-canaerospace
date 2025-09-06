@@ -22,7 +22,8 @@ class TestService(unittest.TestCase):
 
     def setUp(self):
         self.fake_recorder = Recorder()
-        self.node_service_handler = NodeServiceHandler(self.fake_recorder, node_id=0x01)
+        self.node_service_handler = NodeServiceHandler(
+            self.fake_recorder, node_id=0x01)
 
     def test_service_ids_roundtrip(self):
         """IDS Service = """
@@ -39,13 +40,16 @@ class TestService(unittest.TestCase):
             values=()
         )
 
-        self.node_service_handler.on_request(request)  # Store the request in the fake recorder class
+        # Store the request in the fake recorder class
+        self.node_service_handler.on_request(request)
 
         response = self.fake_recorder.last
         self.assertIsNotNone(response)
         self.assertEqual(response.node_id, 0x01)
-        self.assertEqual(response.can_id, 0x02)  # Responses are always 1 more than the request
-        self.assertEqual(response.data_type, DataType.UCHAR4)  # Responses do not always have the same dt as the request
+        # Responses are always 1 more than the request
+        self.assertEqual(response.can_id, 0x02)
+        # Responses do not always have the same dt as the request
+        self.assertEqual(response.data_type, DataType.UCHAR4)
         self.assertEqual(response.service_code, int(ServiceCode.IDS))
         self.assertEqual(response.data, bytes([1, 1, 0, 0]))
 

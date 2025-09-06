@@ -42,7 +42,8 @@ class TestECU(unittest.TestCase):
         self.ecu.set("pitch", 0.69)
         self.assertEqual(len(self.transmitter.frames), 1)
         frame = self.transmitter.frames[0]
-        self.assertEqual(frame.can_id, self.ecu._directory.by_name('pitch').can_id)
+        self.assertEqual(
+            frame.can_id, self.ecu._directory.by_name('pitch').can_id)
         self.assertEqual(frame.value(), 0.69)
 
     def test_handle_receive_nofail(self):

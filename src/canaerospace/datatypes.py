@@ -26,7 +26,8 @@ def pack(data_type: DataType, *values: int | float | bytes) -> bytes:
             return struct.pack(BE + "I", int(values[0]))
 
         case DataType.SHORT:
-            return struct.pack(BE + "h", int(values[0])) + b"\x00\x00"  # Pad to 4 bytes
+            # Pad to 4 bytes
+            return struct.pack(BE + "h", int(values[0])) + b"\x00\x00"
         case DataType.USHORT:
             return struct.pack(BE + "H", int(values[0])) + b"\x00\x00"
 
@@ -59,7 +60,8 @@ def unpack(data_type: DataType, data: bytes, precision: int = 2) -> Tuple[int | 
         case DataType.NODATA:
             return ()
         case DataType.FLOAT:
-            return (round(struct.unpack(BE + "f", payload)[0],precision),)  # round floats to precision=2
+            # round floats to precision=2
+            return (round(struct.unpack(BE + "f", payload)[0], precision),)
         case DataType.LONG:
             return (struct.unpack(BE + "i", payload)[0],)
         case DataType.ULONG:
@@ -81,4 +83,5 @@ def unpack(data_type: DataType, data: bytes, precision: int = 2) -> Tuple[int | 
         case DataType.DOUBLEH | DataType.DOUBLEL:
             return (round(struct.unpack(BE + "I", payload)[0], precision),)
         case _:
-            raise PackingError(f"Unsupported DataType: {data_type}. Can't unpack")
+            raise PackingError(f"Unsupported DataType: {
+                               data_type}. Can't unpack")

@@ -60,7 +60,7 @@ ROOT/tests/test_{YOUR_AREA}.py
 
 ```python
 import unittest
-# Valid but not encouraged. 
+# Valid but not encouraged.
 def test_my_thang():
     _par = None
     assert len([]) == 0
@@ -69,7 +69,7 @@ def test_for_raises():
     with unittest.assertRaises(KeyError | ValueError):
         execute_method_that_raises_error()
         #  if unittest reaches here, the test fails otherwise it passes
-        
+
 ```
 ```python
 import unittest
@@ -82,11 +82,11 @@ class MyTest(unittest.TestCase):
     def setUp(self):
         """ Before each tests, this function will be executed. Perform instantiation of lists and global data """
         self.my_obj = Obj()  # self.my_obj will be set anew before each test
-    
+
     def tearDown(self):
         """ Revert the setUp persistent changes (such as in memory or remote test DBs transactions)"""
         self.my_persistance_database.clear()
-        
+
     def test_method(self):
         # self.setUp() will automatically populate our self instance
         self.my_obj.do_thang()
@@ -100,11 +100,11 @@ class MyTest(unittest.TestCase):
     def test_for_raises_silent(self):
         with unittest.assertRaises(PackingError):
             execute_method_that_raises_error()
-            # The trace will be hidden in this case. 
+            # The trace will be hidden in this case.
 ```
 
 ## Coverage
-1. DataTypes: 
+1. DataTypes:
 2. Directory:
 3. ECU:
 4. Test Frame
@@ -112,3 +112,8 @@ class MyTest(unittest.TestCase):
 6. Transmission
 7. Units
 8. Virtual CANbus
+
+## Development
+
+## Linting
+Pre-commit hooks for linting enabled. More info at https://pre-commit.com/

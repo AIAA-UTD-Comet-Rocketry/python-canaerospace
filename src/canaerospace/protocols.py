@@ -21,4 +21,3 @@ class ServiceRequestCallback(Protocol):
 
 class ServiceResponseCallback(Protocol):
     def __call__(self, args: ServiceResponseArgs) -> None: ...
-

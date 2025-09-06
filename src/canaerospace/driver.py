@@ -66,9 +66,10 @@ class CANFilterFn(Protocol):
 
 
 class BusAdapter(Protocol):
-    def send(self, iface:int, frame: CANFrame) -> int: ...
-    def set_filters(self, iface: int, filters: Iterable[CANFilterConfig]) -> int: ...
+    def send(self, iface: int, frame: CANFrame) -> int: ...
 
+    def set_filters(self, iface: int,
+                    filters: Iterable[CANFilterConfig]) -> int: ...
 
 """ Try to support python-can virtual"""
 try:
@@ -76,17 +77,20 @@ try:
 
     class PythonCANAdapter:
 
-        def __init__(self, buses: Optional[list[can.Bus]] = None, *, interface: str='virtual', channel_prefix: str='vcan', iface_count:int, bitrate: int = 500_000) -> None:
+        def __init__(self, buses: Optional[list[can.Bus]] = None, *, interface: str = 'virtual', channel_prefix: str = 'vcan', iface_count: int, bitrate: int = 500_000) -> None:
             if buses is None:
-                buses = [can.Bus(interface=interface, channel=f'{channel_prefix}{i}', bitrate=bitrate) for i in range(iface_count)]
+                buses = [can.Bus(interface=interface, channel=f'{channel_prefix}{
+                                 i}', bitrate=bitrate) for i in range(iface_count)]
             self._buses = buses
 
-        def send(self, iface:int, frame: CANFrame) -> int:
+        def send(self, iface: int, frame: CANFrame) -> int:
             bus = self._buses[iface]
             is_ext = frame.is_extended_id()
             is_rtr = frame.is_remote_transport_request()
             msg = Message(
-                arbitration_id=frame.id & (CAN_MASK_EXTID if is_ext else CAN_MASK_STDID),  # Force the id to be of a certain length
+                # Force the id to be of a certain length
+                arbitration_id=frame.id & (
+                    CAN_MASK_EXTID if is_ext else CAN_MASK_STDID),
                 is_extended_id=is_ext,
                 is_remote_frame=is_rtr,
                 data=frame.data,
@@ -95,17 +99,18 @@ try:
             bus.send(msg)
             return 1
 
-        def send_multiple(self, ifaces:[int], frame: CANFrame) -> [int]:
+        def send_multiple(self, ifaces: [int], frame: CANFrame) -> [int]:
             results = []
             for int_index in ifaces:
                 results.append(self.send(iface=int_index, frame=frame))
             return results
 
-        def set_filters(self, iface:int, filters: Iterable[CANFilterConfig]) -> int:
+        def set_filters(self, iface: int, filters: Iterable[CANFilterConfig]) -> int:
             bus = self._buses[iface]
             can_filters = []
             for filtr in filters:
-                extended = (filtr.id > CAN_MASK_STDID) or (filtr.mask > CAN_MASK_STDID)
+                extended = (filtr.id > CAN_MASK_STDID) or (
+                    filtr.mask > CAN_MASK_STDID)
                 can_filters.append({
                     "can_id": filtr.id,
                     "can_mask": filtr.mask,
@@ -116,4 +121,3 @@ try:
 
 except Exception:
     PythonCANAdapter = None
-
