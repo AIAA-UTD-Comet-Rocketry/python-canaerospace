@@ -1,3 +1,52 @@
+# Features
+* mjs513/CANaerospace Compatible API (WIP)
+* Hardware-agnostic CAN (Standard and FD)
+* Built-in support for redundant CAN bus (TODO)
+* CANAS 1.7 DataTypes, packing, and unpacking
+* Argument subscription (WIP)
+* Argument Advertisement (WIP)
+* Service polls (WIP)
+* Built-in filter support
+* Modular Identifier Directory support
+* Driver (WIP)
+* Support for virtual can (python-can), socket-can (python-can), MQTT (libraryName)
+* Service Support (WIP)
+* Message Types
+* Transmission Intervals and message scheduling
+* Support for units through Pint
+
+## API Support Roadmap
+
+## Argument subscription Roadmap
+
+## Identifier Directory Roadmap
+
+## Driver Roadmap
+
+## ECU Roadmap
+
+## Services Roadmap
+
+1. [ ] IDS
+2. [ ] NNS
+3. [ ] DDS
+4. [ ] DUS
+5. [ ] SCS
+6. [ ] TIS
+7. [ ] FPS
+8. [ ] STS
+9. [ ] FSS
+10. [ ] TCS
+11. [ ] BSS
+12. [ ] NIS
+13. [ ] MIS
+14. [ ] MCS
+15. [ ] CSS
+16. [ ] DIS
+17. [ ] XSS
+18. [ ] UDF
+
+
 # Unit Testing
 Using python's built in unittest. Preferred Object oriented form
 
@@ -54,3 +103,12 @@ class MyTest(unittest.TestCase):
             # The trace will be hidden in this case. 
 ```
 
+## Coverage
+1. DataTypes: 
+2. Directory:
+3. ECU:
+4. Test Frame
+5. Services
+6. Transmission
+7. Units
+8. Virtual CANbus

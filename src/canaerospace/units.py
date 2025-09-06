@@ -25,7 +25,12 @@ def get_unit_map() -> Dict[str, ureg.Quantity]:
         "kelvin": ureg.kelvin,
         "mach": ureg.mach,
         "hpa": ureg.hectopascals,
-
+        "temp": ureg.kelvin,
+        "liter": ureg.liter,
+        "liter_per_hour": (ureg.liter / ureg.hour),
+        "kilogram": ureg.kilogram,
+        "volt": ureg.volt,
+        "ampere": ureg.ampere
     }
 
 
