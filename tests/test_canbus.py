@@ -32,6 +32,7 @@ class TestCANAeroFrameBus(unittest.TestCase):
         msg = frame.can_message
         self.bus.send(msg)
 
+        # @TODO Add converter from Message to CANASMessage
         received: CANASMessage = self.bus.recv(timeout=1.0)
         self.assertIsNotNone(received, "No Message Received")
         # Arbitration_id === CAN-ID
@@ -75,6 +76,7 @@ class TestCANAeroFrameBus(unittest.TestCase):
 
         recvd_frames = []
         for _ in frames:
+            # @TODO Add converter from Message to CANASMessage
             msg: CANASMessage = self.bus.recv(timeout=1.0)
             self.assertIsNotNone(msg, 'No Message Received')
             recvd_frames.append(CANAeroFrame.decode(msg.can_id, msg.data.data))

@@ -2,6 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
+from .driver import CANFrame
 from .enums import DataType
 from .datatypes import pack, unpack
 
@@ -52,6 +53,14 @@ class CANAeroFrame:
             type=self.data_type,
             length=len(self.data),
             data=self.encode()
+        )
+
+    @property
+    def can_frame(self) -> CANFrame:
+        return CANFrame(
+            id=self.can_id,
+            dlc=len(self.data),
+            _data=self.encode()
         )
 
     @staticmethod

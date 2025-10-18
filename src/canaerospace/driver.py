@@ -10,8 +10,8 @@ CAN_MASK_EXTID: int = 0x1FFFFFFF
 
 
 class CANFlag(IntFlag):
-    EFF: int = 1 << 31  # Extended Frame Format
-    RTR: int = 1 << 30  # Remote Transmission Request
+    EFF = 1 << 31  # Extended Frame Format
+    RTR = 1 << 30  # Remote Transmission Request
 
 
 @dataclass(frozen=True)
@@ -70,6 +70,7 @@ class BusAdapter(Protocol):
 
     def set_filters(self, iface: int,
                     filters: Iterable[CANFilterConfig]) -> int: ...
+
 
 """ Try to support python-can virtual"""
 try:

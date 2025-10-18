@@ -124,6 +124,10 @@ class CANAerospaceInstance:
     _param_subs: dict[int, dict[str, Any]] = field(default_factory=dict)
     _param_advs: dict[int, dict[str, Any]] = field(default_factory=dict)
 
+    def update_timestamp(self, iface: int, frame: Optional[CANFrame], timestamp: int):
+        self.config.timestamp = TimestampFn(timestamp)
+        # @TODO Migrate core.c canasUpdate()
+
     def send(self, iface: int, frame: CANFrame) -> int:
         return self.config.bus.send(iface, frame)
 

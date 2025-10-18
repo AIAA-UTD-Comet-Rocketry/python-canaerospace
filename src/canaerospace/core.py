@@ -2,7 +2,7 @@ from enum import Enum
 from mailbox import Message
 from typing import Optional, Tuple
 from .driver import CAN_MASK_STDID, CAN_MASK_EXTID, CANFlag, CANFrame
-from .api import Instance, CANAeroConfig
+from .api import CANAerospaceInstance, CANAeroConfig
 from .enums import CANAeroMessageTypeID, MessageGroupID
 
 # from .message import CANAeroMessage, CANAeroMessageData
