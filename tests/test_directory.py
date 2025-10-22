@@ -1,6 +1,6 @@
-import unittest
+import pytest
 
-from src.canaerospace import DataType
+from src.canaerospace.enums import DataType
 from src.canaerospace.directory import default_directory, IdentifierDirectory
 from src.canaerospace.identifier_distribution.aircraft_engine import get_aircraft_engine_parameters
 from src.canaerospace.identifier_distribution.electric_system_data import get_electric_system_data_parameters
@@ -13,35 +13,35 @@ from src.canaerospace.identifier_distribution.navigation_data import get_navigat
 from src.canaerospace.identifier_distribution.power_transmission import get_power_transmission_parameters
 
 
-class TestDirectory(unittest.TestCase):
+@pytest.fixture
+def default_dir() -> IdentifierDirectory:
+    return default_directory()
 
-    def setUp(self):
-        self.default_dir: IdentifierDirectory = default_directory()
 
-    def test_default_directory_contains_basic_params(self):
+class TestDirectory:
+    def test_default_directory_contains_basic_params(self, default_dir):
         basic = ['static_pressure', 'port_side_angle_of_attack',
                  'starbord_side_angle_of_attack']
         for p in basic:
-            self.assertIsNotNone(self.default_dir.by_name(p))
-            self.assertIsInstance(self.default_dir.by_name(p).can_id, int)
-            self.assertEqual(self.default_dir.by_name(
-                p).data_type, DataType.FLOAT)
+            param = default_dir.by_name(p)
+            assert param is not None
+            assert isinstance(param.can_id, int)
+            assert param.data_type == DataType.FLOAT
 
-    def test_default_directory_invalid_param(self):
-        self.assertIsNone(self.default_dir.by_name_safe('i-do-not-exist'))
-        with self.assertRaises(KeyError):
-            self.default_dir.by_name('i-do-not-exist')
+    def test_default_directory_invalid_param(self, default_dir):
+        assert default_dir.by_name_safe('i-do-not-exist') is None
+        with pytest.raises(KeyError):
+            default_dir.by_name('i-do-not-exist')
 
-    def test_rejects_duplicate(self):
-        with self.assertRaises(ValueError):
-            self.default_dir.add(self.default_dir.by_name('static_pressure'))
+    def test_rejects_duplicate(self, default_dir):
+        with pytest.raises(ValueError):
+            default_dir.add(default_dir.by_name('static_pressure'))
 
 
-class TestSectionDirectories(unittest.TestCase):
-
-    def setUp(self):
-        self.default_dir: IdentifierDirectory = default_directory()
-        self.sections = {
+@pytest.fixture
+def sections_data():
+    return {
+        'sections': {
             '5.1': get_flight_state_data_parameters(),
             '5.2': get_flight_controls_parameters(),
             '5.3': get_aircraft_engine_parameters(),
@@ -51,8 +51,8 @@ class TestSectionDirectories(unittest.TestCase):
             '5.7': get_navigation_data_parameters(),
             '5.8': get_landing_gear_system_data_parameters(),
             '5.9': get_misc_data_parameters()
-        }
-        self.expected = {
+        },
+        'expected': {
             '5.1': ['body_long_accel', 'body_lat_accel'],
             '5.2': ['roll_control_position', 'lateral_stick_trim_position_command'],
             '5.3': ['fuel_pump_1_flow_rate', 'fuel_tank_1_quantity'],
@@ -63,18 +63,20 @@ class TestSectionDirectories(unittest.TestCase):
             '5.8': ['gear_lever_switches', 'landing_gear_3_brake_pad_thickness'],
             '5.9': ['utc', 'cabin_pressure']
         }
+    }
 
-    def test_sections(self):
+
+class TestSectionDirectories:
+    def test_sections(self, sections_data):
         """
-        Automate the testing of either random samples, or eventually all if needed the parameters being present in the directory
+        Automate the testing of either random samples, or eventually all if needed
+        the parameters being present in the directory
         """
-        for k in self.sections.keys():
-            expected = self.expected.get(k, None)
-            self.assertIsNotNone(expected)
-            for p in expected:
-                # Convert the sections from objects to array of strings and see if p exists in it
-                self.assertIn(p, map(lambda x: x['name'], self.sections[k]))
-
-
-if __name__ == '__main__':
-    unittest.main()
+        sections = sections_data['sections']
+        expected_data = sections_data['expected']
+        for k in sections.keys():
+            expected = expected_data.get(k, None)
+            assert expected is not None
+            section_param_names = [p['name'] for p in sections[k]]
+            for p_name in expected:
+                assert p_name in section_param_names

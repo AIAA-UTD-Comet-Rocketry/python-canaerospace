@@ -1,54 +1,44 @@
+# CANAerospace for Python
+
+A Python implementation of the CANaerospace protocol, designed for hardware-agnostic CAN communication, testing, and simulation.
+
 # Features
 * mjs513/CANaerospace Compatible API (WIP)
 * Hardware-agnostic CAN (Standard and FD)
-* Built-in support for redundant CAN bus (TODO)
+* Built-in support for redundant CAN bus
 * CANAS 1.7 DataTypes, packing, and unpacking
-* Argument subscription (WIP)
-* Argument Advertisement (WIP)
-* Service polls (WIP)
-* Built-in filter support
+* Parameter subscription and advertisement
+* Service handling with a centralized `NodeServiceHandler`
 * Modular Identifier Directory support
-* Driver (WIP)
-* Support for virtual can (python-can), socket-can (python-can), MQTT (libraryName)
-* Service Support (WIP)
-* Message Types
-* Transmission Intervals and message scheduling
-* Support for units through Pint
+* Support for virtual can (python-can), socket-can (python-can), and other `python-can` backends
+* Transmission scheduling for time-triggered messages
+* Unit system using `pint` for dimensional analysis
 
-## API Support Roadmap
+# Roadmap
 
-## Argument subscription Roadmap
+This project is actively under development. Here is a roadmap of the key features and improvements that are planned:
 
-## Identifier Directory Roadmap
+### Core Logic (`instance.py`)
+- [ ] **Implement the main `update` method**: This is the heart of the CANaerospace instance, responsible for processing incoming CAN frames, detecting message types, and dispatching them to the correct handlers (parameter subscriptions or service handlers).
+- [ ] **Implement Repeated Message Filtering**: Add logic to filter out repeated messages based on timestamps and message codes, as specified in the CANaerospace protocol.
+- [ ] **Implement Timeout Handling**: Add logic to handle timeouts for services and other time-sensitive operations.
 
-## Driver Roadmap
+### Advanced Service Handling
+- [ ] **Stateful, Multi-Frame Services**: Refactor the `NodeServiceHandler` or create new classes to manage stateful, multi-frame services like Data Download (DDS) and Data Upload (DUS). This will involve handling session management, data chunking, and checksum verification.
+- [ ] **Complete Service Implementation**: Implement the full logic for all services defined in the `ServiceCode` enum, including error handling and all specified message codes.
 
-## ECU Roadmap
+### Comprehensive Testing
+- [ ] **Expand Test Coverage for Core Logic**: Write detailed tests for the `update` method and its associated logic.
+- [ ] **Full Service Lifecycle Tests**: Create tests that cover the complete lifecycle of each service, including multi-frame transfers, error conditions, and timeouts.
+- [ ] **Integration Tests**: Add integration tests that simulate a complete CAN bus with multiple nodes to verify the interaction between different components of the library.
 
-## Services Roadmap
-
-1. [ ] IDS
-2. [ ] NNS
-3. [ ] DDS
-4. [ ] DUS
-5. [ ] SCS
-6. [ ] TIS
-7. [ ] FPS
-8. [ ] STS
-9. [ ] FSS
-10. [ ] TCS
-11. [ ] BSS
-12. [ ] NIS
-13. [ ] MIS
-14. [ ] MCS
-15. [ ] CSS
-16. [ ] DIS
-17. [ ] XSS
-18. [ ] UDF
-
+### Documentation
+- [ ] **API Reference**: Generate a complete API reference using a tool like Sphinx.
+- [ ] **Usage Examples**: Provide more detailed examples of how to use the library for common tasks, such as creating an ECU, sending and receiving messages, and interacting with services.
 
 # Unit Testing
-Using python's built in unittest. Preferred Object oriented form
+
+This project uses `pytest` for unit testing. Tests are organized by functionality and follow standard `pytest` conventions.
 
 # Structure
 ```text
@@ -59,61 +49,25 @@ ROOT/tests/test_{YOUR_AREA}.py
 ## Example
 
 ```python
-import unittest
-# Valid but not encouraged.
-def test_my_thang():
-    _par = None
-    assert len([]) == 0
+import pytest
 
+# Use fixtures to set up test data and resources
+@pytest.fixture
+def my_data():
+    return [1, 2, 3]
+
+# Write simple, focused test functions
+def test_my_data_length(my_data):
+    assert len(my_data) == 3
+
+# Use pytest.raises to test for exceptions
 def test_for_raises():
-    with unittest.assertRaises(KeyError | ValueError):
-        execute_method_that_raises_error()
-        #  if unittest reaches here, the test fails otherwise it passes
-
+    with pytest.raises(KeyError):
+        my_dict = {}
+        _ = my_dict['non_existent_key']
 ```
-```python
-import unittest
-
-# Instead, use classes (Either unittest.TestCase or unittest.TestSuite)
-# A TestSuite is a collection of test cases related to similar functionality but still self contained
-
-class MyTest(unittest.TestCase):
-
-    def setUp(self):
-        """ Before each tests, this function will be executed. Perform instantiation of lists and global data """
-        self.my_obj = Obj()  # self.my_obj will be set anew before each test
-
-    def tearDown(self):
-        """ Revert the setUp persistent changes (such as in memory or remote test DBs transactions)"""
-        self.my_persistance_database.clear()
-
-    def test_method(self):
-        # self.setUp() will automatically populate our self instance
-        self.my_obj.do_thang()
-        # self.tearDown executed automatically before returning
-
-    @unittest.expectedFailure
-    def test_for_raises_printing_failure(self):
-        # The error trace is printed
-        execute_method_that_raises_error()
-
-    def test_for_raises_silent(self):
-        with unittest.assertRaises(PackingError):
-            execute_method_that_raises_error()
-            # The trace will be hidden in this case.
-```
-
-## Coverage
-1. DataTypes:
-2. Directory:
-3. ECU:
-4. Test Frame
-5. Services
-6. Transmission
-7. Units
-8. Virtual CANbus
 
 ## Development
 
-## Linting
-Pre-commit hooks for linting enabled. More info at https://pre-commit.com/
+### Linting
+Pre-commit hooks for linting are enabled. More info at https://pre-commit.com/

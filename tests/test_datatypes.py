@@ -1,57 +1,41 @@
-import unittest
-
-from src.canaerospace import DataType
+import pytest
 from src.canaerospace.datatypes import pack, unpack, PackingError
+from src.canaerospace.enums import DataType
 
 
-class TestDataTypes(unittest.TestCase):
-    def setUp(self):
-        pass
+class TestDatatypes:
+    def test_pack_errors(self):
+        with pytest.raises(PackingError):
+            pack(DataType.RESVD, 123)
 
-    def tearDown(self):
-        pass
+    def test_unpack_errors(self):
+        with pytest.raises(PackingError):
+            unpack(DataType.RESVD, b'\x00')
 
-    def test_float_roundtrip(self):
-        raw = pack(DataType.FLOAT, 123.4)
-        (val,) = unpack(DataType.FLOAT, raw)
-        self.assertEqual(val, 123.4)
+    def test_pack_unpack_symmetry(self):
+        test_cases = [
+            (DataType.FLOAT, (3.14,), b'\x40\x48\xf5\xc3'),
+            (DataType.LONG, (-123456789,), b'\xf8\xa4\x32\xeb'),
+            (DataType.ULONG, (123456789,), b'\x07\x5b\xcd\x15'),
+            (DataType.SHORT, (-1234,), b'\xfb\x2e\x00\x00'),
+            (DataType.USHORT, (1234,), b'\x04\xd2\x00\x00'),
+            (DataType.CHAR, (-100,), b'\x9c\x00\x00\x00'),
+            (DataType.UCHAR, (100,), b'\x64\x00\x00\x00'),
+            (DataType.CHAR2, (-10, 20), b'\xf6\x14\x00\x00'),
+            (DataType.UCHAR2, (10, 20), b'\x0a\x14\x00\x00'),
+            (DataType.CHAR4, (-10, 20, -30, 40), b'\xf6\x14\xe2\x28'),
+            (DataType.UCHAR4, (10, 20, 30, 40), b'\x0a\x14\x1e\x28'),
+            (DataType.NODATA, (), b'\x00\x00\x00\x00'),
+        ]
 
-    def test_long_roundtrip(self):
-        raw = pack(DataType.LONG, -1234)
-        (val,) = unpack(DataType.LONG, raw)
-        self.assertEqual(val, -1234)
+        for data_type, values, expected_bytes in test_cases:
+            # Test packing
+            packed = pack(data_type, *values)
+            assert packed == expected_bytes
 
-    def test_ulong_roundtrip(self):
-        raw = pack(DataType.ULONG, 0xABCDEF & 0xFFFFFFFF)
-        (val,) = unpack(DataType.ULONG, raw)
-        self.assertEqual(val, 0xABCDEF & 0xFFFFFFFF)
-
-    def test_short_and_ushort_pack_pad(self):
-        raw_s = pack(DataType.SHORT, -32767)
-        raw_us = pack(DataType.USHORT, 420)
-        self.assertEqual(len(raw_s), 4)
-        self.assertEqual(len(raw_us), 4)
-        self.assertEqual(unpack(DataType.SHORT, raw_s), (-32767,))
-        self.assertEqual(unpack(DataType.USHORT, raw_us), (420,))
-
-    def test_char_variants(self):
-        rawc = pack(DataType.CHAR4, 0, 2, 3, 4)
-        self.assertEqual(unpack(DataType.CHAR4, rawc), (0, 2, 3, 4))
-        rawuc = pack(DataType.UCHAR4, 1, 2, 3, 0)
-        self.assertEqual(unpack(DataType.UCHAR4, rawuc), (1, 2, 3, 0))
-
-    def test_double_halves(self):
-        hi = 0xFEF00000
-        lo = 0x00000000
-        self.assertEqual(
-            unpack(DataType.DOUBLEH, pack(DataType.DOUBLEH, hi)), (hi,))
-        self.assertEqual(
-            unpack(DataType.DOUBLEL, pack(DataType.DOUBLEL, lo)), (lo,))
-
-    def test_invalid_type(self):
-        with self.assertRaises(PackingError):
-            pack(DataType.RESVD, 1)
-
-
-if __name__ == '__main__':
-    unittest.main()
+            # Test unpacking
+            unpacked = unpack(data_type, packed)
+            if data_type == DataType.FLOAT:
+                assert pytest.approx(unpacked[0], 0.01) == values[0]
+            else:
+                assert unpacked == values

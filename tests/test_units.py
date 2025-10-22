@@ -1,18 +1,24 @@
-import unittest
-
-from src.canaerospace.units import unit_map
-
-
-class TestUnits(unittest.TestCase):
-
-    def setUp(self):
-        self.units = unit_map
-
-    def test_units_contains_basic(self):
-        expected = ['norm', 'grams', 'gravity']
-        for e in expected:
-            self.assertIn(e, self.units)
+import pytest
+from hypothesis import given, strategies as st
+from src.canaerospace.units import default_unit_system
 
 
-if __name__ == '__main__':
-    unittest.main()
+# Fuzzing test for the unit system
+@given(unit_key=st.sampled_from(list(default_unit_system.unit_map.keys())),
+       value=st.floats(allow_nan=False, allow_infinity=False))
+def test_unit_fuzzing(unit_key, value):
+    """
+    This test uses hypothesis to fuzz the unit system.
+    It randomly selects a unit from the unit_map and a random float value,
+    then creates a pint Quantity and verifies that the units are correctly applied.
+    """
+    # Arrange
+    unit = default_unit_system.unit_map[unit_key]
+    Q_ = default_unit_system.Q_
+
+    # Act
+    quantity = Q_(value, unit)
+
+    # Assert
+    assert quantity.magnitude == value
+    assert quantity.units == unit

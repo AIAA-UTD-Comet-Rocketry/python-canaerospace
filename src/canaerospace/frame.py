@@ -2,6 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
+from .driver import CANFrame
 from .enums import DataType
 from .datatypes import pack, unpack
 
@@ -11,6 +12,9 @@ class CANASMessageData:
     type: DataType
     length: int
     data: bytes  # The result of calling encode()
+
+    def __str__(self):
+        return f"type={self.type.name} len={self.length} data=0x{self.data.hex()}"
 
 
 @dataclass(slots=True)
@@ -24,6 +28,10 @@ class CANASMessage:
     channel: Optional[str] = ''
     is_rx: Optional[bool] = False
 
+    def __str__(self):
+        return (f"id=0x{self.can_id:03X} nid={self.node_id} sc={self.service_code} mc={self.message_code} "
+                f"({self.data})")
+
 
 # slots=True forces immutability by forcing a new instance to be returned every call
 # __slots__ becomes reserved and cannot be in the class or a TypeError is raised
@@ -35,6 +43,10 @@ class CANAeroFrame:
     service_code: int
     message_code: int
     data: bytes  # Exactly 4 bytes!
+
+    def __str__(self):
+        return (f"id=0x{self.can_id:08X} nid={self.node_id} dt={self.data_type.name} sc={self.service_code} "
+                f"mc={self.message_code} data=0x{self.data.hex()}")
 
     @property
     def can_message(self):
@@ -52,6 +64,14 @@ class CANAeroFrame:
             type=self.data_type,
             length=len(self.data),
             data=self.encode()
+        )
+
+    @property
+    def can_frame(self) -> CANFrame:
+        return CANFrame(
+            id=self.can_id,
+            dlc=len(self.data),
+            _data=self.encode()
         )
 
     @staticmethod

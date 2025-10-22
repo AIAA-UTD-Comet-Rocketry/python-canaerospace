@@ -3,9 +3,7 @@ import sys
 from dataclasses import dataclass, field
 from typing import Optional, List
 from enum import IntEnum
-
-from src.canaerospace.api import TimestampFn
-from src.canaerospace.utils import canaerospace_logger
+from .utils import canaerospace_logger
 
 
 class CANAerospaceSwitchReasons(IntEnum):
@@ -23,7 +21,6 @@ class CANAerospaceGRRConfig:
     min_fom_switch_interval_usec: int = 0
 
     def _config_ok(self) -> bool:
-
         if self.channel_timeout_usec < 1:
             return False
 
@@ -41,78 +38,80 @@ class CANAerospaceGRRConfig:
 
 @dataclass
 class CANAerospaceGRRChannelState:
-    # fom = Figure Of Merit
     fom: float = -sys.float_info.max
     last_update_timestamp_usec: int = 0
 
 
 @dataclass
 class CANAerospaceGRRInstance:
-    _instantiated = False
-    config: Optional[CANAerospaceGRRConfig] = None
-    channels: List[CANAerospaceGRRChannelState] = field(default_factory=list)
+    config: CANAerospaceGRRConfig
+    channels: List[CANAerospaceGRRChannelState] = field(init=False)
     active_channel: int = 0
     last_switch_timestamp_usec: int = 0
 
     def __post_init__(self):
-        if self.config is None:
-            return
+        if not self.config._config_ok():
+            raise ValueError("Invalid GRR configuration")
         self.channels = [CANAerospaceGRRChannelState()
                          for _ in range(self.config.num_channels)]
 
-    @staticmethod
-    def _validate_active_channel(redundant_channel: int, config_num_channels: int) -> bool:
-        if config_num_channels <= redundant_channel:
-            canaerospace_logger.error(f"{redundant_channel=} exceeds {
-                                      config_num_channels=}")
-            return False
-        return True
+    def _validate_active_channel(self, redundant_channel: int) -> bool:
+        return 0 <= redundant_channel < self.config.num_channels
 
-    def override_active_channel(self, redundant_channel: int, timestamp_fn: TimestampFn) -> Optional[int]:
-        if not self._validate_active_channel(redundant_channel, self.config.num_channels):
-            return None
+    def override_active_channel(self, redundant_channel: int):
+        if not self._validate_active_channel(redundant_channel):
+            raise ValueError("Channel index out of range")
         self.active_channel = redundant_channel
-        self.last_switch_timestamp_usec = timestamp_fn()
-        return 0
 
     def get_last_switch_timestamp(self) -> int:
         return self.last_switch_timestamp_usec
 
+    def get_channel_state(self, channel_index: int) -> tuple[float, int]:
+        if not self._validate_active_channel(channel_index):
+            raise IndexError("Channel index out of range")
+        channel = self.channels[channel_index]
+        return channel.fom, channel.last_update_timestamp_usec
+
+    def get_active_channel(self) -> int:
+        return self.active_channel
+
     def update(self, redundant_channel: int, fom: float, timestamp: int) -> Optional[int]:
-        if not self._validate_active_channel(redundant_channel, self.config.num_channels) or timestamp == 0:
-            return None
+        if not self._validate_active_channel(redundant_channel):
+            raise ValueError("Channel index out of range")
+        if timestamp == 0:
+            raise ValueError("Invalid timestamp")
 
         if math.isnan(fom):
             fom = -sys.float_info.max
 
         updating_channel = self.channels[redundant_channel]
         updating_channel.fom = fom
-        updating_channel.last_update_timestamp_usec = self.last_switch_timestamp_usec
+        updating_channel.last_update_timestamp_usec = timestamp
 
-        active_channel = self.channels[self.active_channel]
+        active_channel_state = self.channels[self.active_channel]
         reason = CANAerospaceSwitchReasons.REASON_NONE
 
         if self.last_switch_timestamp_usec == 0:  # First ever switch
             reason = CANAerospaceSwitchReasons.REASON_INIT
-
-        # Update Switch Reason by timeout
-        if reason == CANAerospaceSwitchReasons.REASON_NONE and redundant_channel != self.active_channel:
-            time_threshold = active_channel.last_update_timestamp_usec + \
+        elif redundant_channel != self.active_channel:
+            # By Timeout
+            time_threshold = active_channel_state.last_update_timestamp_usec + \
                 self.config.channel_timeout_usec
-            if updating_channel.last_update_timestamp_usec > time_threshold:
+            if timestamp > time_threshold:
                 reason = CANAerospaceSwitchReasons.REASON_TIMEOUT
 
-        # By FOM
-        if reason == CANAerospaceSwitchReasons.REASON_NONE and redundant_channel != self.active_channel:
-            fom_threshold = active_channel.fom + self.config.fom_hysteresis
+            # By FOM
+            fom_threshold = active_channel_state.fom + self.config.fom_hysteresis
             fom_switch_dead_time = self.last_switch_timestamp_usec + \
                 self.config.min_fom_switch_interval_usec
             if updating_channel.fom > fom_threshold and timestamp > fom_switch_dead_time:
-                reason = CANAerospaceSwitchReasons.REASON_FOM
+                # Timeout has higher priority
+                if reason != CANAerospaceSwitchReasons.REASON_TIMEOUT:
+                    reason = CANAerospaceSwitchReasons.REASON_FOM
 
         if reason != CANAerospaceSwitchReasons.REASON_NONE:
             canaerospace_logger.debug(f'Selecting better channel {
-                                      active_channel=} --> {redundant_channel=}; Reason: {reason}')
+                                      self.active_channel} --> {redundant_channel}; Reason: {reason.name}')
             self.active_channel = redundant_channel
             self.last_switch_timestamp_usec = timestamp
 

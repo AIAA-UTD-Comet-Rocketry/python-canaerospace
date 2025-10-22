@@ -1,139 +1,27 @@
-from __future__ import annotations
-from dataclasses import dataclass, field
-from typing import Callable, Optional, Any, List
-
-from . import CANAeroFrame
+from .instance import CANAerospaceInstance
+from .types import (
+    CANAeroConfig,
+    HookArgs,
+    ParamCallbackArgs,
+    ServicePollArgs,
+    ServiceRequestArgs,
+    ServiceResponseArgs
+)
+from .frame import CANAeroFrame, CANASMessage, CANASMessageData
 from .driver import CANFrame, CANFilterConfig, BusAdapter
-from .enums import CANAeroServiceChannelID
-from .frame import CANASMessage
-from .protocols import HookCallback
 
-# When a message needs to be sent to everyone, it needs to be sent to node 0
-BROADCAST_NODE_ID: int = 0
-MAX_NODES: int = 255
-IFACE_COUNT_MAX: int = 8
-DUMP_BUF_LEN: int = 50
-
-
-@dataclass
-class TimestampedArg:
-    timestamp_usec: int
-
-
-@dataclass
-class HookArgs(TimestampedArg):
-    iface: int
-    message: CANASMessage
-    message_id: int
-    redund_channel_id: int
-
-
-@dataclass
-class ParamCallbackArgs(TimestampedArg):
-    message: CANAeroFrame
-    argument: str
-    message_id: int
-    redund_channel_id: int
-
-
-@dataclass
-class ServicePollArgs(TimestampedArg):
-    state: str
-
-
-@dataclass
-class ServiceRequestArgs(TimestampedArg):
-    state: str
-    message: CANAeroFrame
-    service_channel: int
-
-
-@dataclass
-class ServiceResponseArgs(TimestampedArg):
-    state: str
-    message: CANAeroFrame
-
-
-TimestampFn = Callable[[], int]  # microseconds
-SendFn = Callable[[], int]  # microseconds
-FilterFn = Callable[[], int]  # microseconds
-
-
-@dataclass
-class CANAeroConfig:
-    bus: BusAdapter
-    timestamp: TimestampFn
-    send_fn: SendFn
-    filter_fn: FilterFn
-
-    node_id: int
-    filters: List
-
-    hook: Optional[HookCallback] = None
-    iface_count: int = 1  # Force just 1 canbus interface
-
-    filters_per_iface: int = 0  # Disable filters
-
-    service_request_timeout_usec: int = 250_000
-    service_poll_interval_usec: int = 10_000
-    service_frame_hist_len: int = 4
-    service_channel: int = 0
-    repeat_timeout_usec: int = 1_000_000
-
-    redundant_channel_id: int = 0  # since there is only 1 iface_count, make 0
-
-    def is_service_channel_valid(self):
-        return (
-            CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[0] <= self.service_channel <= CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[1] or
-            CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[
-                0] <= self.service_channel <= CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[1]
-        )
-
-    def _is_config_valid(self) -> bool:
-        required_props = [
-            self.send_fn is None,
-            self.timestamp is None,
-        ]
-        if False in required_props:  # If any of the required properties is missing, fail
-            return False
-
-        if self.iface_count <= 0 or self.iface_count > MAX_NODES:
-            return False
-
-        # We are fast, but we can't be that fast
-        if self.service_poll_interval_usec < 1 or self.service_request_timeout_usec > 1:
-            return False
-
-        # There are no filters setup but filters aren't disabled
-        if not len(self.filters) and self.filters_per_iface > 0:
-            return False
-
-        # There's no place for SUDO here. Can't pretend you are the root node
-        if self.node_id == BROADCAST_NODE_ID:
-            return False
-
-        return True
-
-
-@dataclass
-class CANAerospaceInstance:
-    config: CANAeroConfig
-
-    last_service_ts: int = 0
-    _service_subs: dict[int, dict[str, Any]] = field(default_factory=dict)
-    _param_subs: dict[int, dict[str, Any]] = field(default_factory=dict)
-    _param_advs: dict[int, dict[str, Any]] = field(default_factory=dict)
-
-    def send(self, iface: int, frame: CANFrame) -> int:
-        return self.config.bus.send(iface, frame)
-
-    def set_filters(self, iface: int, filters: list[CANFilterConfig]) -> int:
-        return self.config.bus.set_filters(iface, filters)
-
-    def _issue_message_hook_callback(self, iface: int, message_id: int, message: CANASMessage, redundant_channel: int, timestamp_usec: int):
-        # If there are no hooks
-        if self.config.hook is None:
-            return
-
-        args = HookArgs(iface=iface, message=message, message_id=message_id,
-                        redund_channel_id=redundant_channel, timestamp_usec=timestamp_usec)
+__all__ = [
+    "CANAerospaceInstance",
+    "CANAeroConfig",
+    "HookArgs",
+    "ParamCallbackArgs",
+    "ServicePollArgs",
+    "ServiceRequestArgs",
+    "ServiceResponseArgs",
+    "CANAeroFrame",
+    "CANASMessage",
+    "CANASMessageData",
+    "CANFrame",
+    "CANFilterConfig",
+    "BusAdapter",
+]

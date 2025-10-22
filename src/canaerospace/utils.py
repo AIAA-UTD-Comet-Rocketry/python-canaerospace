@@ -2,7 +2,6 @@ from dataclasses import dataclass
 import logging
 from logging.handlers import RotatingFileHandler
 import os
-from typing import Tuple
 
 
 @dataclass()
@@ -60,8 +59,6 @@ log_obj = Logging()
 
 def get_level_from_config(log_level_name=logging.INFO) -> int:
     match log_level_name:
-        case 'notset':
-            return logging.NOTSET
         case 'debug':
             return logging.DEBUG
         case 'info':
@@ -78,8 +75,6 @@ def get_level_from_config(log_level_name=logging.INFO) -> int:
 
 def get_level_from_int(level: int) -> str:
     match level:
-        case 0:
-            return 'notset'
         case 10:
             return 'debug'
         case 20:
@@ -90,6 +85,8 @@ def get_level_from_int(level: int) -> str:
             return 'error'
         case 50:
             return 'critical'
+        case _:
+            return 'notset'
 
 
 canaerospace_logger = log_obj.create_and_setup_logger(

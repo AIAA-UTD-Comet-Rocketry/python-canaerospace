@@ -91,7 +91,7 @@ def get_parameters_from_config(configuration: IdentifierDistributionConfiguratio
     return parameters
 
 
-def default_directory(configuration: Optional[IdentifierDistributionConfiguration] = None) -> IdentifierDirectory():
+def default_directory(configuration: Optional[IdentifierDistributionConfiguration] = None) -> IdentifierDirectory:
     directory = IdentifierDirectory()
 
     if configuration is None:
