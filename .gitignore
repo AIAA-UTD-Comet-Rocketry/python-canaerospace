@@ -3,3 +3,5 @@
 __pycache__
 
 canaerospace_cpp_source
+logs/
+.hypothesis

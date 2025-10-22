@@ -24,7 +24,7 @@ class TestStdSrvNSS:
 
         # Act
         request_frame = make_frame(
-            msg_id=CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0].value,
+            msg_id=CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0],
             node_id=MY_NODE_ID,
             data_type=DataType.NODATA,
             srv_code=int(ServiceCode.NSS),
