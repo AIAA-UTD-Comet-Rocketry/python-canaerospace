@@ -122,7 +122,7 @@ class TestCore:
 
         with pytest.raises(ValueError):
             inst.param_advertise(
-                CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0].value, False)
+                CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0], False)
 
         packed_data = pack(DataType.ACHAR2, ord('a'), ord('b'))
         data = CANASMessageData(type=DataType.ACHAR2,
@@ -382,7 +382,7 @@ class TestCore:
 
         with pytest.raises(ValueError):
             inst.service_send_response(
-                msg, CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0].value - 1)
+                msg, CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0] - 1)
 
         msg.node_id = MY_NODE_ID + 1
         with pytest.raises(ValueError):

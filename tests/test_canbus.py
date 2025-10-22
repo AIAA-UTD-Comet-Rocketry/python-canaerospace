@@ -8,7 +8,7 @@ from src.canaerospace import CANAeroFrame, DataType
 def virtual_bus():
     """Provides a virtual CAN bus that receives its own messages."""
     bus = can.interface.Bus(
-        channel='vcan0', bustype='virtual', receive_own_messages=True)
+        channel='vcan0', interface='virtual', receive_own_messages=True)
     yield bus
     bus.shutdown()
 

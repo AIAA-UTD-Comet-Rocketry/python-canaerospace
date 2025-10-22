@@ -25,7 +25,7 @@ class TestStdSrvFPS:
 
         # Act
         request_frame = make_frame(
-            msg_id=CANAeroMessageTypeID.NODE_SERVICE_HIGH.value[1].value - 1,
+            msg_id=CANAeroMessageTypeID.NODE_SERVICE_HIGH.value[1] - 1,
             node_id=MY_NODE_ID,
             data_type=DataType.NODATA,
             srv_code=int(ServiceCode.FPS),

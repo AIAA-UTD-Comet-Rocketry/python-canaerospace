@@ -12,9 +12,10 @@ class CANAerospaceUnitSystem:
     def __init__(self):
         self._ureg = pint.UnitRegistry()
         self._build_unit_map()
+        self._add_custom_definitions()
 
     def _build_unit_map(self):
-        """Builds the map of unit strings to pint Quantity objects."""
+        """Builds the map of standard, built-in unit strings to pint Quantity objects."""
         self._unit_map = {
             "norm": self._ureg.dimensionless,
             "gravity": self._ureg.meter_per_second_squared,
@@ -29,7 +30,6 @@ class CANAerospaceUnitSystem:
             "newton_per_second": self._ureg.newton / self._ureg.second,
             "new_second_square": self._ureg.newton / (self._ureg.second ** 2),
             "kelvin": self._ureg.kelvin,
-            "mach": self._ureg.mach,
             "hpa": self._ureg.hectopascal,
             "temp": self._ureg.kelvin,
             "liter": self._ureg.liter,
@@ -38,6 +38,19 @@ class CANAerospaceUnitSystem:
             "volt": self._ureg.volt,
             "ampere": self._ureg.ampere
         }
+
+    def _add_custom_definitions(self):
+        """Adds custom or potentially missing unit definitions to the map."""
+        try:
+            # Check if 'mach' is already defined by trying to access it.
+            mach_unit = self._ureg.mach
+        except pint.errors.UndefinedUnitError:
+            # If it's not defined, define it. This makes the system robust across
+            # different versions of the pint library.
+            self._ureg.define('mach = 343 * meter / second')
+            mach_unit = self._ureg.mach
+
+        self._unit_map['mach'] = mach_unit
 
     @property
     def registry(self) -> pint.UnitRegistry:

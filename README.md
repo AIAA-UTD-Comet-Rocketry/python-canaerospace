@@ -19,7 +19,7 @@ A Python implementation of the CANaerospace protocol, designed for hardware-agno
 This project is actively under development. Here is a roadmap of the key features and improvements that are planned:
 
 ### Core Logic (`instance.py`)
-- [ ] **Implement the main `update` method**: This is the heart of the CANaerospace instance, responsible for processing incoming CAN frames, detecting message types, and dispatching them to the correct handlers (parameter subscriptions or service handlers).
+- [x] **Implement the main `update` method**: The core logic for processing incoming frames and dispatching them to handlers is now implemented.
 - [ ] **Implement Repeated Message Filtering**: Add logic to filter out repeated messages based on timestamps and message codes, as specified in the CANaerospace protocol.
 - [ ] **Implement Timeout Handling**: Add logic to handle timeouts for services and other time-sensitive operations.
 
@@ -36,36 +36,19 @@ This project is actively under development. Here is a roadmap of the key feature
 - [ ] **API Reference**: Generate a complete API reference using a tool like Sphinx.
 - [ ] **Usage Examples**: Provide more detailed examples of how to use the library for common tasks, such as creating an ECU, sending and receiving messages, and interacting with services.
 
-# Unit Testing
+# Testing
 
-This project uses `pytest` for unit testing. Tests are organized by functionality and follow standard `pytest` conventions.
+This project uses `pytest` for unit testing. To run the full test suite, simply run the following command from the root of the project:
 
-# Structure
-```text
-ROOT/tests/conftest.py  # Global configuration, helper functions, fixtures, etc
-ROOT/tests/test_{YOUR_AREA}.py
+```bash
+pytest
 ```
 
-## Example
+This will automatically discover and run all tests in the `tests/` directory.
 
-```python
-import pytest
+# Contributing
 
-# Use fixtures to set up test data and resources
-@pytest.fixture
-def my_data():
-    return [1, 2, 3]
-
-# Write simple, focused test functions
-def test_my_data_length(my_data):
-    assert len(my_data) == 3
-
-# Use pytest.raises to test for exceptions
-def test_for_raises():
-    with pytest.raises(KeyError):
-        my_dict = {}
-        _ = my_dict['non_existent_key']
-```
+Contributions are welcome! Please see the [CONTRIBUTING.md](CONTRIBUTING.md) file for detailed guidelines on how to contribute to the project.
 
 ## Development
 

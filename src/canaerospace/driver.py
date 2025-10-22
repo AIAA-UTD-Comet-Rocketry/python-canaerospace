@@ -47,6 +47,10 @@ class CANFrame:
     def get_dlc_data(self):
         return self.data[: self.dlc]
 
+    @property
+    def is_rtr(self):
+        return False
+
 
 @dataclass(frozen=True)
 class CANFilterConfig:
