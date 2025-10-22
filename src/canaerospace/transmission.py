@@ -15,8 +15,9 @@ from .enums import DataType
 From CANAS 17 specification: 6.2 - Transmission Slot Concept
 "With this transmission slot concept, either 100 parameters transmitted
  each 12.5ms or 8000 parameters transmitted once a second would
- generate 100% bus load. More likely, however, a combination of parameters in the various transmission slot groups from this table (A-G)
- will be used" https://files.stockflightsystems.com/_5_CANaerospace/canas_17.pdf
+ generate 100% bus load. More likely, however, a combination of parameters in the various transmission
+ slot groups from this table (A-G) will be used"
+ https://files.stockflightsystems.com/_5_CANaerospace/canas_17.pdf
 """
 
 

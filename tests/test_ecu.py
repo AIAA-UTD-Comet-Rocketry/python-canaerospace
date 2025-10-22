@@ -1,52 +1,54 @@
-import unittest
+import pytest
 
 from src.canaerospace import ECU, CANAeroFrame, DataType
-from src.canaerospace.datatypes import unpack, pack
-from src.canaerospace.directory import default_directory, IdentifierDirectory
+from src.canaerospace.directory import default_directory
 from tests import FakeTransmitter
 
 
-class TestECU(unittest.TestCase):
+@pytest.fixture
+def ecu_and_transmitter():
+    transmitter = FakeTransmitter()
+    ecu = ECU(
+        node_id=4,
+        directory=default_directory(),
+        transmitter=transmitter
+    )
+    return ecu, transmitter
 
-    def setUp(self):
-        self.transmitter = FakeTransmitter()
-        self.ecu = ECU(
-            node_id=4,
-            directory=default_directory(),
-            transmitter=self.transmitter
-        )
 
-    def assert_params_length_equal(self, target_length: int):
-        return self.assertEqual(len(self.ecu._params), target_length)
+class TestECU:
+    def test_register(self, ecu_and_transmitter):
+        ecu, _ = ecu_and_transmitter
+        assert len(ecu._params) == 0
+        ecu.register("pitch")
+        assert len(ecu._params) == 1
 
-    def test_register(self):
-        self.assert_params_length_equal(0)
-        self.ecu.register("pitch")
-        self.assert_params_length_equal(1)
+    def test_unregister(self, ecu_and_transmitter):
+        ecu, _ = ecu_and_transmitter
+        ecu.register("pitch")
+        param = ecu.unregister("pitch")
+        assert len(ecu._params) == 0
+        assert param.name == 'pitch'
 
-    def test_unregister(self):
-        self.ecu.register("pitch")
-        param = self.ecu.unregister("pitch")
-        self.assert_params_length_equal(0)
-        self.assertEqual(param.name, 'pitch')
+    def test_unregister_fake(self, ecu_and_transmitter):
+        ecu, _ = ecu_and_transmitter
+        ecu.register("pitch")
+        param = ecu.unregister("pitch1")
+        assert len(ecu._params) == 1
+        assert param is None
 
-    def test_unregister_fake(self):
-        self.ecu.register("pitch")
-        param = self.ecu.unregister("pitch1")
-        self.assert_params_length_equal(1)
-        self.assertIsNone(param)
+    def test_set(self, ecu_and_transmitter):
+        ecu, transmitter = ecu_and_transmitter
+        ecu.register("pitch")
+        assert len(transmitter.frames) == 0
+        ecu.set("pitch", 0.69)
+        assert len(transmitter.frames) == 1
+        frame = transmitter.frames[0]
+        assert frame.can_id == ecu._directory.by_name('pitch').can_id
+        assert frame.value() == 0.69
 
-    def test_set(self):
-        self.ecu.register("pitch")
-        self.assertEqual(len(self.transmitter.frames), 0)
-        self.ecu.set("pitch", 0.69)
-        self.assertEqual(len(self.transmitter.frames), 1)
-        frame = self.transmitter.frames[0]
-        self.assertEqual(
-            frame.can_id, self.ecu._directory.by_name('pitch').can_id)
-        self.assertEqual(frame.value(), 0.69)
-
-    def test_handle_receive_nofail(self):
+    def test_handle_receive_nofail(self, ecu_and_transmitter):
+        ecu, _ = ecu_and_transmitter
         frame = CANAeroFrame.build(
             can_id=999,
             node_id=1,
@@ -55,12 +57,13 @@ class TestECU(unittest.TestCase):
             message_code=0,
             values=(4.20,)
         )
-        param = self.ecu.handle_receive(frame)
-        self.assertIsNone(param)
+        param = ecu.handle_receive(frame)
+        assert param is None
 
-    def test_handle_receive(self):
-        self.ecu.register("pitch")
-        real_param = self.ecu._directory.by_name('pitch')
+    def test_handle_receive(self, ecu_and_transmitter):
+        ecu, _ = ecu_and_transmitter
+        ecu.register("pitch")
+        real_param = ecu._directory.by_name('pitch')
         frame = CANAeroFrame.build(
             can_id=real_param.can_id,
             node_id=1,
@@ -69,12 +72,8 @@ class TestECU(unittest.TestCase):
             message_code=99,
             values=(0.69,)
         )
-        received_param = self.ecu.handle_receive(frame)
-        self.assertIsNotNone(received_param)
-        self.assertEqual(received_param.service_code, 99)
-        self.assertEqual(received_param.message_code, 99)
-        self.assertEqual(frame.value(), 0.69)
-
-
-if __name__ == '__main__':
-    unittest.main()
+        received_param = ecu.handle_receive(frame)
+        assert received_param is not None
+        assert received_param.service_code == 99
+        assert received_param.message_code == 99
+        assert frame.value() == 0.69

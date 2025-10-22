@@ -1,15 +1,4 @@
-from enum import Enum
-from mailbox import Message
-from typing import Optional, Tuple
-from .driver import CAN_MASK_STDID, CAN_MASK_EXTID, CANFlag, CANFrame
-from .api import CANAerospaceInstance, CANAeroConfig
 from .enums import CANAeroMessageTypeID, MessageGroupID
-
-# from .message import CANAeroMessage, CANAeroMessageData
-
-DEFAULT_REPEAT_TIMEOUT_USED = 30 * 1_000_000
-ALL_IFACES = -1
-REDUND_CHAN_MULT = 65536
 
 
 class MessageGroup:
@@ -31,7 +20,8 @@ class MessageGroup:
         ):
             return MessageGroupID.SERVICE
 
-        # The msg_id of the message isn't something we were expecting. Short of panic, return a Whiskey Tango Foxtrot type
+        # The msg_id of the message isn't something we were expecting.
+        # Short of panic, return a Whiskey Tango Foxtrot type
         return MessageGroupID.WTF
 
     @staticmethod

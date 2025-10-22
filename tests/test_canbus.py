@@ -1,26 +1,20 @@
-import unittest
+import pytest
 import can
-from can.interfaces.virtual import VirtualBus
 
 from src.canaerospace import CANAeroFrame, DataType
-from src.canaerospace.frame import CANASMessage
 
 
-class TestCANAeroFrameBus(unittest.TestCase):
-    def setUp(self):
-        self.bus_channel = 'vcan0'
-        self.bus_type = 'virtual'
-        self.bus = VirtualBus(
-            channel=self.bus_channel,
-            bustype=self.bus_type,
-            # Without this the tests will fail as the virtual bus will NOT receive the messages it sends.
-            receive_own_messages=True
-        )
+@pytest.fixture
+def virtual_bus():
+    """Provides a virtual CAN bus that receives its own messages."""
+    bus = can.interface.Bus(
+        channel='vcan0', bustype='virtual', receive_own_messages=True)
+    yield bus
+    bus.shutdown()
 
-    def tearDown(self):
-        self.bus.shutdown()
 
-    def test_send_and_receive_frame(self):
+class TestCANAeroFrameBus:
+    def test_send_and_receive_frame(self, virtual_bus):
         frame = CANAeroFrame.build(
             can_id=0x01,
             node_id=0xAF,
@@ -29,21 +23,26 @@ class TestCANAeroFrameBus(unittest.TestCase):
             data_type=DataType.FLOAT,
             values=(100.02,)
         )
-        msg = frame.can_message
-        self.bus.send(msg)
 
-        # @TODO Add converter from Message to CANASMessage
-        received: CANASMessage = self.bus.recv(timeout=1.0)
-        self.assertIsNotNone(received, "No Message Received")
-        # Arbitration_id === CAN-ID
-        # Convert received.data.data to received.message.data
-        rcvd_frame = CANAeroFrame.decode(received.can_id, received.data.data)
-        self.assertEqual(rcvd_frame.can_id, 0x01)
-        self.assertEqual(rcvd_frame.node_id, 0xAF)
-        self.assertEqual(rcvd_frame.data_type, DataType.FLOAT)
-        self.assertEqual(rcvd_frame.value(), 100.02)
+        msg = can.Message(
+            arbitration_id=frame.can_id,
+            data=frame.encode(),
+            is_extended_id=False
+        )
 
-    def test_multiple_frames(self):
+        virtual_bus.send(msg)
+
+        received_msg = virtual_bus.recv(timeout=1.0)
+        assert received_msg is not None, "No Message Received"
+
+        rcvd_frame = CANAeroFrame.decode(
+            received_msg.arbitration_id, received_msg.data)
+        assert rcvd_frame.can_id == 0x01
+        assert rcvd_frame.node_id == 0xAF
+        assert rcvd_frame.data_type == DataType.FLOAT
+        assert rcvd_frame.value() == pytest.approx(100.02)
+
+    def test_multiple_frames(self, virtual_bus):
         frames = [
             CANAeroFrame.build(
                 can_id=0x01,
@@ -59,7 +58,7 @@ class TestCANAeroFrameBus(unittest.TestCase):
                 service_code=0xAA,
                 message_code=0xBB,
                 data_type=DataType.FLOAT,
-                values=(2,)
+                values=(2.0,)
             ),
             CANAeroFrame.build(
                 can_id=0x03,
@@ -67,30 +66,26 @@ class TestCANAeroFrameBus(unittest.TestCase):
                 service_code=0xCC,
                 message_code=0xDD,
                 data_type=DataType.FLOAT,
-                values=(0,)
+                values=(0.0,)
             )
         ]
 
         for frame in frames:
-            self.bus.send(frame.can_message)
+            msg = can.Message(arbitration_id=frame.can_id,
+                              data=frame.encode(), is_extended_id=False)
+            virtual_bus.send(msg)
 
         recvd_frames = []
         for _ in frames:
-            # @TODO Add converter from Message to CANASMessage
-            msg: CANASMessage = self.bus.recv(timeout=1.0)
-            self.assertIsNotNone(msg, 'No Message Received')
-            recvd_frames.append(CANAeroFrame.decode(msg.can_id, msg.data.data))
+            msg = virtual_bus.recv(timeout=1.0)
+            assert msg is not None, 'No Message Received'
+            recvd_frames.append(CANAeroFrame.decode(
+                msg.arbitration_id, msg.data))
 
-        # We received the same amount we sent
-        self.assertEqual(len(frames), len(recvd_frames))
-        # zip makes a tuple from positional values of the given iterables (frames[i], recvd_frames)
+        assert len(frames) == len(recvd_frames)
         for sent, received in zip(frames, recvd_frames):
-            self.assertEqual(sent, received)
+            assert sent == received
 
-    def test_no_message_timeout(self):
-        msg = self.bus.recv(timeout=0.01)
-        self.assertIsNone(msg, 'No Message Received')
-
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_no_message_timeout(self, virtual_bus):
+        msg = virtual_bus.recv(timeout=0.01)
+        assert msg is None, 'Message should not be received'
