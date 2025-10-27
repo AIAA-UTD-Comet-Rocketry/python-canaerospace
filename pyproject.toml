@@ -10,7 +10,7 @@ description = "Python implementation of the C++ CANaerospace Speciication ( by w
 authors = [{name = "Fred Enrriquez, AIAA UTD Comet Rocketry, Payload", email = "fenrriquez@gmail.com"}]
 license = {text = "MIT"}
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
 "python-can>=4.3; platform_system == 'Linux'",
 "typing-extensions>=4.8"
