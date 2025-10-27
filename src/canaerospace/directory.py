@@ -39,8 +39,7 @@ class IdentifierDirectory:
 
     def validate_parameter_def_or_raise(self, param: ParameterDef) -> None:
         if not self.is_parameter_def_unique(param):
-            raise ValueError(f"Duplicate name {
-                             param.name} or CAN-ID {param.can_id} in directory")
+            raise ValueError(f"Duplicate name {param.name} or CAN-ID {param.can_id} in directory")
 
     def add(self, param: ParameterDef) -> None:
         self.validate_parameter_def_or_raise(param)
