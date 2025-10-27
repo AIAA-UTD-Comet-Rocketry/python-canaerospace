@@ -23,7 +23,7 @@ To get started with development, you'll need to have Python 3.10+ and `pip` inst
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/python-canaerospace.git
+git clone https://github.com/SirFixAL0t/python-canaerospace.git
 cd python-canaerospace
 
 # Create and activate a virtual environment
