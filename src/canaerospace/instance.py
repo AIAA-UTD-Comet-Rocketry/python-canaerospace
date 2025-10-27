@@ -206,8 +206,7 @@ class CANAerospaceInstance:
         if redund_chan_count < 1:
             raise ValueError("Redundancy channel count must be at least 1")
         if msg_id in self._param_subs:
-            raise ValueError(f"Subscription for message ID {
-                             msg_id} already exists")
+            raise ValueError(f"Subscription for message ID {msg_id} already exists")
 
         sub = ParamSubscription(
             message_id=msg_id,
@@ -222,8 +221,7 @@ class CANAerospaceInstance:
         if MessageGroup.detect_message_group_id_from_id(msg_id) != MessageGroupID.PARAMETER:
             raise ValueError("Bad message ID for parameter advertisement")
         if msg_id in self._param_advs:
-            raise ValueError(f"Advertisement for message ID {
-                             msg_id} already exists")
+            raise ValueError(f"Advertisement for message ID {msg_id} already exists")
 
         if self.config.iface_count < 2:
             interlaced = False
