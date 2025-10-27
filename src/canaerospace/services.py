@@ -1,8 +1,10 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Dict, Optional
+
+from .datatypes import pack
 from .enums import DataType, ServiceCode
-from .frame import CANAeroFrame
+from .frame import CANASMessage
 
 
 @dataclass
@@ -16,17 +18,28 @@ class IDSInfo:
 
 class NodeServiceHandler:
 
-    def __init__(self, callback: Callable[[CANAeroFrame], None], node_id: int, channel_base: int = 0x080) -> None:
+    def __init__(self, callback: Callable[[CANASMessage], None], node_id: int, channel_base: int = 0x080) -> None:
         self._callback = callback
         self._node_id = node_id
         self._channel_base = channel_base
         self._ids = IDSInfo(node_id=node_id)
-        self._handlers: Dict[int, Callable[[CANAeroFrame], Optional[CANAeroFrame]]] = {
-            int(ServiceCode.IDS): self._handle_ids,
-            int(ServiceCode.NSS): self._handle_nss,
-            int(ServiceCode.NIS): self._handle_nis,
-            int(ServiceCode.CSS): self._handle_css,
-            # @TODO Add the rest of the ServiceCodes in CANAS 17
+        self._handlers: Dict[int, Callable[[CANASMessage], Optional[CANASMessage]]] = {
+            ServiceCode.IDS.value: self._handle_ids,
+            ServiceCode.NSS.value: self._handle_nss,
+            ServiceCode.NIS.value: self._handle_nis,
+            ServiceCode.CSS.value: self._handle_css,
+            ServiceCode.DDS.value: self._handle_dds,
+            ServiceCode.DUS.value: self._handle_dus,
+            ServiceCode.SCS.value: self._handle_scs,
+            ServiceCode.TIS.value: self._handle_tis,
+            ServiceCode.FPS.value: self._handle_fps,
+            ServiceCode.STS.value: self._handle_sts,
+            ServiceCode.FSS.value: self._handle_fss,
+            ServiceCode.TCS.value: self._handle_tcs,
+            ServiceCode.BSS.value: self._handle_bss,
+            ServiceCode.MIS.value: self._handle_mis,
+            ServiceCode.MCS.value: self._handle_mcs,
+            ServiceCode.DIS.value: self._handle_dss
         }
 
     def set_ids_info(self, *, hw_rev: int, sw_rev: int, identifier_distribution: int = 0, header_type: int = 0) -> None:
@@ -35,19 +48,17 @@ class NodeServiceHandler:
         self._ids.identifier_distribution = identifier_distribution & 0xFF
         self._ids.header_type = header_type & 0xFF
 
-    def on_request(self, request: CANAeroFrame) -> None:
+    def on_request(self, request: CANASMessage) -> None:
         fn = self._handlers.get(request.service_code)
         if fn is None:
-            # @TODO Implement Logging and log this missing request handler
-            return  # No handler for that service code
+            return
         resp = fn(request)
         if resp:
             self._callback(resp)
 
     @staticmethod
-    def _reply(request: CANAeroFrame, *, data_type: DataType, service_code: int, message_code: int, payload: bytes) -> CANAeroFrame:
-        """Build a reply frame for Services that require / use replies"""
-        return CANAeroFrame(
+    def _reply(request: CANASMessage, *, data_type: DataType, service_code: int, message_code: int, payload: bytes = None) -> CANASMessage:
+        return CANASMessage(
             can_id=request.can_id + 1,
             node_id=request.node_id,
             data_type=data_type,
@@ -56,147 +67,146 @@ class NodeServiceHandler:
             data=payload
         )
 
-    def _handle_ids(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_ids(self, request: CANASMessage) -> CANASMessage:
         payload = bytes([self._ids.hw_rev, self._ids.sw_rev,
                         self._ids.identifier_distribution, self._ids.header_type])
         return self._reply(
             request=request,
             data_type=DataType.UCHAR4,
-            service_code=int(ServiceCode.IDS),
+            service_code=ServiceCode.IDS.value,
             message_code=request.message_code,
             payload=payload)
 
-    def _handle_nss(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_nss(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.NODATA,
-            service_code=int(ServiceCode.NSS),
+            service_code=ServiceCode.NSS.value,
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00"  # NSS does not return data
+            payload=pack(DataType.NODATA, )
         )
 
-    def _handle_dds(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_dds(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.LONG,
-            service_code=int(ServiceCode.DDS),
+            service_code=ServiceCode.DDS.value,
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00"  # The response can be -2, -1, 0, 1 as per CANAS 17
+            payload=pack(DataType.LONG, 0)
         )
 
-    def _handle_dus(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_dus(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.LONG,
-            service_code=int(ServiceCode.DUS),
+            service_code=ServiceCode.DUS.value,
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00"  # Response can be -1, 0 as per CANAS 17
+            payload=pack(DataType.LONG, 0)
         )
 
-    def _handle_scs(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_scs(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=request.data_type,
-            service_code=int(ServiceCode.SCS),
+            service_code=ServiceCode.SCS.value,
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00"  # Response is user defined
+            payload=pack(request.data_type, 0)
         )
 
-    def _handle_css(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_css(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.NODATA,
-            service_code=int(ServiceCode.CSS),
+            service_code=ServiceCode.CSS.value,
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00"
+            payload=pack(DataType.NODATA, )
         )
 
-    def _handle_tis(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_tis(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.NODATA,
-            service_code=int(ServiceCode.TIS),
+            service_code=ServiceCode.TIS.value,
             message_code=0,
-            payload=b"\0x00\0x00\0x00\0x00"  # No Data
+            payload=pack(DataType.NODATA, )
         )
 
-    def _handle_fps(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_fps(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.NODATA,
-            service_code=int(ServiceCode.FPS),
-            message_code=0,  # 0 OK, -3 = invalid security code
-            payload=b"\0x00\0x00\0x00\0x00"  # No Data
+            service_code=ServiceCode.FPS.value,
+            message_code=0
         )
 
-    def _handle_sts(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_sts(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.NODATA,
-            service_code=int(ServiceCode.STS),
+            service_code=ServiceCode.STS.value,
             message_code=0,
-            payload=b"\0x00\0x00\0x00\0x00"  # No Data
+            payload=pack(DataType.NODATA, )
         )
 
-    def _handle_fss(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_fss(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.NODATA,
-            service_code=int(ServiceCode.FSS),
-            message_code=0,  # 0 OK, -6 out of range
-            payload=b"\0x00\0x00\0x00\0x00"  # No Data
+            service_code=ServiceCode.FSS.value,
+            message_code=0,
+            payload=pack(DataType.NODATA, )
         )
 
-    def _handle_tcs(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_tcs(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=request.data_type,
-            service_code=int(ServiceCode.TCS),
+            service_code=ServiceCode.TCS.value,
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00"  # No Data
+            payload=pack(request.data_type, 0)
         )
 
-    def _handle_bss(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_bss(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.NODATA,
-            service_code=int(ServiceCode.BSS),
-            message_code=-1,  # Only returned when it fails
-            payload=b"\0x00\0x00\0x00\0x00"  # No Data
+            service_code=ServiceCode.BSS.value,
+            message_code=-1,
+            payload=pack(DataType.NODATA, )
         )
 
-    def _handle_nis(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_nis(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.NODATA,
-            service_code=int(ServiceCode.NIS),
-            message_code=0,  # 0 OK, -6 out of range
-            payload=b"\0x00\0x00\0x00\0x00"  # No Data
+            service_code=ServiceCode.NIS.value,
+            message_code=0,
+            payload=pack(DataType.NODATA, )
         )
 
-    def _handle_mis(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_mis(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=request.data_type,
-            service_code=int(ServiceCode.MIS),
+            service_code=ServiceCode.MIS.value,
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00"  # No Data
+            payload=pack(request.data_type, 0)
         )
 
-    def _handle_mcs(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_mcs(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=request.data_type,
-            service_code=int(ServiceCode.MCS),
+            service_code=ServiceCode.MCS.value,
             message_code=request.message_code,
-            payload=b"\0x00\0x00\0x00\0x00"  # No Data
+            payload=pack(request.data_type, 0)
         )
 
-    def _handle_dss(self, request: CANAeroFrame) -> CANAeroFrame:
+    def _handle_dss(self, request: CANASMessage) -> CANASMessage:
         return self._reply(
             request=request,
             data_type=DataType.NODATA,
-            service_code=int(ServiceCode.DIS),
-            message_code=0,  # 0 OK, -6 out of range
-            payload=b"\0x00\0x00\0x00\0x00"
+            service_code=ServiceCode.DIS.value,
+            message_code=0,
+            payload=pack(DataType.NODATA, )
         )

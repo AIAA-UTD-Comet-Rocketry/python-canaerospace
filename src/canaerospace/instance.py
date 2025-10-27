@@ -2,10 +2,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Callable, Optional, Any
 
-from .datatypes import unpack
 from .driver import CANFrame, CANFilterConfig, CAN_MASK_STDID, CANFlag, CAN_MASK_EXTID
-from .enums import MessageGroupID
-from .frame import CANASMessage, CANASMessageData, CANAeroFrame
+from .enums import MessageGroupID, DataType
+from .frame import CANASMessage, decode, encode, build
 
 from .types import (
     CANAeroConfig,
@@ -14,7 +13,7 @@ from .types import (
     ServiceSubscription,
     service_channel_to_message_id,
     ParamCallbackArgs,
-    TimestampFn, ServiceResponseArgs, ServiceRequestArgs, ServicePollArgs, HookArgs
+    ServiceResponseArgs, ServiceRequestArgs, ServicePollArgs, HookArgs, ServiceFrameHistoryEntry
 )
 from .constants import BROADCAST_NODE_ID, REDUND_CHAN_MULT, ALL_IFACES
 from .core import MessageGroup
@@ -28,6 +27,15 @@ class CANAerospaceInstance:
     _service_subs: dict[int, ServiceSubscription] = field(default_factory=dict)
     _param_subs: dict[int, ParamSubscription] = field(default_factory=dict)
     _param_advs: dict[int, ParamAdvertisement] = field(default_factory=dict)
+
+    def __post_init__(self):
+        """
+        Initializes the CANAerospace instance by setting up default
+        filters on all interfaces to reject unsupported RTR frames.
+        """
+        rtr_filter = CANFilterConfig(id=0, mask=CANFlag.RTR.value)
+        for i in range(self.config.iface_count):
+            self.set_filters(i, [rtr_filter])
 
     def update_timestamp(self, iface: int, frame: Optional[CANFrame], timestamp: int):
         if frame is not None and not (0 <= iface < self.config.iface_count):
@@ -50,7 +58,7 @@ class CANAerospaceInstance:
                         raise ValueError("Invalid redundancy channel ID")
                     redund_ch = int(redund_ch_raw)
 
-                aero_frame = CANAeroFrame.decode(frame.id, frame.data)
+                msg = decode(frame.id, frame.data)
                 msg_group = MessageGroup.detect_message_group_id_from_id(
                     msg_id)
 
@@ -58,19 +66,15 @@ class CANAerospaceInstance:
                     return
 
                 self._issue_message_hook_callback(
-                    iface, msg_id, aero_frame.can_message, redund_ch, timestamp)
+                    iface, msg_id, msg, redund_ch, timestamp)
 
                 if msg_group == MessageGroupID.PARAMETER:
                     sub = self._param_subs.get(msg_id)
                     if sub:
                         self._handle_received_param(
-                            sub, msg_id, aero_frame, redund_ch, timestamp)
+                            sub, msg_id, msg, redund_ch, timestamp)
                 elif msg_group == MessageGroupID.SERVICE:
-                    sub = self._service_subs.get(aero_frame.service_code)
-                    if sub and sub.callback_request:
-                        args = ServiceRequestArgs(
-                            state=sub.pstate, message=aero_frame, service_channel=self.config.service_channel, timestamp_usec=timestamp)
-                        sub.callback_request(args)
+                    self._handle_service_message(iface, msg, timestamp, msg_id)
 
             except (ValueError, IndexError) as e:
                 # Replace with proper logging
@@ -78,6 +82,50 @@ class CANAerospaceInstance:
                 return
 
         self._poll_services(timestamp)
+
+    def _handle_service_message(self, iface: int, msg: CANASMessage, timestamp: int, msg_id: int):
+        is_request = (msg_id % 2 == 0)
+        sub = self._service_subs.get(msg.service_code)
+        if not sub:
+            return
+
+        if is_request:
+            if not sub.callback_request:
+                return
+
+            # Request filtering
+            history_entry = None
+            for hist in sub.history:
+                if hist.node_id == msg.node_id and hist.message_code == msg.message_code:
+                    history_entry = hist
+                    break
+
+            if history_entry:
+                if (timestamp - history_entry.timestamp_usec) < self.config.service_request_timeout_usec:
+                    # Duplicate request within the timeout window. Filter it.
+                    is_from_new_iface = not (
+                        (1 << iface) & history_entry.ifaces_mask)
+                    if is_from_new_iface:
+                        history_entry.ifaces_mask |= (1 << iface)
+                    return
+                else:
+                    # Timed out. Remove from history so it can be re-processed.
+                    sub.history.remove(history_entry)
+
+            # Process the request
+            if len(sub.history) >= sub.history_len:
+                sub.history.pop(0)
+            sub.history.append(ServiceFrameHistoryEntry(node_id=msg.node_id, ifaces_mask=(
+                1 << iface), message_code=msg.message_code, timestamp_usec=timestamp))
+
+            args = ServiceRequestArgs(
+                state=sub.pstate, message=msg, service_channel=self.config.service_channel, timestamp_usec=timestamp)
+            sub.callback_request(args)
+        else:  # Is response
+            if sub.callback_response:
+                args = ServiceResponseArgs(
+                    state=sub.pstate, message=msg, timestamp_usec=timestamp)
+                sub.callback_response(args)
 
     def _poll_services(self, timestamp: int):
         if timestamp - self.last_service_ts < self.config.service_poll_interval_usec:
@@ -92,7 +140,7 @@ class CANAerospaceInstance:
                 )
                 sub.callback_poll(args)
 
-    def _handle_received_param(self, sub: ParamSubscription, msg_id: int, aero_frame: CANAeroFrame, redund_ch: int, timestamp: int):
+    def _handle_received_param(self, sub: ParamSubscription, msg_id: int, msg: CANASMessage, redund_ch: int, timestamp: int):
         if not (0 <= redund_ch < sub.redund_count):
             return
 
@@ -101,16 +149,16 @@ class CANAerospaceInstance:
         if cache_entry.timestamp_usec > 0 and (timestamp - cache_entry.timestamp_usec) < self.config.repeat_timeout_usec:
             if cache_entry.message:
                 msg_code_diff = MessageGroup.diff_u8(
-                    aero_frame.message_code, cache_entry.message.message_code)
+                    msg.message_code, cache_entry.message.message_code)
                 if msg_code_diff <= 0:
                     return
 
-        cache_entry.message = aero_frame.can_message
+        cache_entry.message = msg
         cache_entry.timestamp_usec = timestamp
 
         if sub.callback:
             args = ParamCallbackArgs(
-                message=aero_frame,
+                message=msg,
                 argument=sub.callback_arg,
                 message_id=msg_id,
                 redund_channel_id=redund_ch,
@@ -167,35 +215,30 @@ class CANAerospaceInstance:
 
         self._param_advs[msg_id] = adv
 
-    def _generic_send(self, iface: int, msg_id: int, msg_group: MessageGroupID, message: CANASMessage) -> int:
+    def _generic_send(self, iface: int, msg_id: int, msg_group: MessageGroupID, message: CANASMessage):
         can_id = msg_id & CAN_MASK_STDID
-        if msg_group == MessageGroupID.PARAMETER and self.config.redundant_channel_id:
+        if msg_group == MessageGroupID.PARAMETER and self.config.redundant_channel_id > 0:
             can_id |= (self.config.redundant_channel_id *
-                       REDUND_CHAN_MULT) | CANFlag.EFF
-        elif msg_group == MessageGroupID.SERVICE and self.config.redundant_channel_id == 0:
-            can_id |= (0 * REDUND_CHAN_MULT) | CANFlag.EFF
+                       REDUND_CHAN_MULT) | CANFlag.EFF.value
 
-        aero_frame = CANAeroFrame.build(
-            can_id=can_id,
-            node_id=message.node_id,
-            data_type=message.data.type,
-            service_code=message.service_code,
-            message_code=message.message_code,
-            values=unpack(message.data.type, message.data.data),
-        )
+        encoded_data = encode(message)
+        can_frame_to_send = CANFrame(
+            id=can_id, dlc=len(encoded_data), _data=encoded_data)
 
         if iface == ALL_IFACES:
             sent_successfully = False
             for i in range(self.config.iface_count):
-                send_result = self.send(i, aero_frame.can_frame)
+                send_result = self.send(i, can_frame_to_send)
                 if send_result == 1:
                     sent_successfully = True
-            return 0 if sent_successfully else -1
+            if not sent_successfully:
+                raise RuntimeError("Failed to send on any interface")
         else:
-            send_result = self.send(iface, aero_frame.can_frame)
-            return 0 if send_result == 1 else -1
+            send_result = self.send(iface, can_frame_to_send)
+            if send_result != 1:
+                raise RuntimeError(f"Failed to send on interface {iface}")
 
-    def param_publish(self, msg_id: int, data: CANASMessageData, service_code: int) -> int:
+    def param_publish(self, msg_id: int, data_type: DataType, values: tuple[int | float, ...], service_code: int):
         if MessageGroup.detect_message_group_id_from_id(msg_id) != MessageGroupID.PARAMETER:
             raise ValueError("Bad message ID for parameter publication")
 
@@ -210,16 +253,17 @@ class CANAerospaceInstance:
             if adv.interlacing_next_iface >= self.config.iface_count:
                 adv.interlacing_next_iface = 0
 
-        message = CANASMessage(
+        message = build(
             can_id=msg_id,
             node_id=self.config.node_id,
+            data_type=data_type,
             service_code=service_code,
             message_code=adv.message_code,
-            data=data
+            values=values
         )
         adv.message_code += 1
 
-        return self._generic_send(iface, msg_id, MessageGroupID.PARAMETER, message)
+        self._generic_send(iface, msg_id, MessageGroupID.PARAMETER, message)
 
     def service_register(self, service_code: int, callback_poll: Optional[Callable[[ServicePollArgs], None]],
                          callback_request: Optional[Callable[[ServiceRequestArgs], None]],
@@ -265,7 +309,7 @@ class CANAerospaceInstance:
 
         msg_id = service_channel_to_message_id(
             self.config.service_channel, True)
-        return self._generic_send(ALL_IFACES, msg_id, MessageGroupID.SERVICE, message)
+        self._generic_send(ALL_IFACES, msg_id, MessageGroupID.SERVICE, message)
 
     def service_send_response(self, message: CANASMessage, service_channel: int):
         msg = message
@@ -277,4 +321,4 @@ class CANAerospaceInstance:
                 "Usage of foreign Node ID in response is against specification.")
 
         msg_id = service_channel_to_message_id(service_channel, False)
-        return self._generic_send(ALL_IFACES, msg_id, MessageGroupID.SERVICE, msg)
+        self._generic_send(ALL_IFACES, msg_id, MessageGroupID.SERVICE, msg)

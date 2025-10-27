@@ -2,7 +2,7 @@
 BROADCAST_NODE_ID: int = 0
 MAX_NODES: int = 255
 IFACE_COUNT_MAX: int = 8
-DUMP_BUF_LEN: int = 50
+DUMP_BUF_LEN: int = 100
 
 # Multiplier for encoding the redundancy channel ID into the extended CAN ID
 REDUND_CHAN_MULT = 65536

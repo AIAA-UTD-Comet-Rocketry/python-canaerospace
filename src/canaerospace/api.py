@@ -7,7 +7,7 @@ from .types import (
     ServiceRequestArgs,
     ServiceResponseArgs
 )
-from .frame import CANAeroFrame, CANASMessage, CANASMessageData
+from .frame import CANASMessage
 from .driver import CANFrame, CANFilterConfig, BusAdapter
 
 __all__ = [
@@ -18,9 +18,7 @@ __all__ = [
     "ServicePollArgs",
     "ServiceRequestArgs",
     "ServiceResponseArgs",
-    "CANAeroFrame",
     "CANASMessage",
-    "CANASMessageData",
     "CANFrame",
     "CANFilterConfig",
     "BusAdapter",

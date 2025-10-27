@@ -1,7 +1,8 @@
 import pytest
 import can
 
-from src.canaerospace import CANAeroFrame, DataType
+from src.canaerospace import DataType
+from src.canaerospace.frame import build, encode, decode
 
 
 @pytest.fixture
@@ -15,7 +16,7 @@ def virtual_bus():
 
 class TestCANAeroFrameBus:
     def test_send_and_receive_frame(self, virtual_bus):
-        frame = CANAeroFrame.build(
+        msg = build(
             can_id=0x01,
             node_id=0xAF,
             service_code=0x01,
@@ -24,18 +25,18 @@ class TestCANAeroFrameBus:
             values=(100.02,)
         )
 
-        msg = can.Message(
-            arbitration_id=frame.can_id,
-            data=frame.encode(),
+        can_msg = can.Message(
+            arbitration_id=msg.can_id,
+            data=encode(msg),
             is_extended_id=False
         )
 
-        virtual_bus.send(msg)
+        virtual_bus.send(can_msg)
 
         received_msg = virtual_bus.recv(timeout=1.0)
         assert received_msg is not None, "No Message Received"
 
-        rcvd_frame = CANAeroFrame.decode(
+        rcvd_frame = decode(
             received_msg.arbitration_id, received_msg.data)
         assert rcvd_frame.can_id == 0x01
         assert rcvd_frame.node_id == 0xAF
@@ -43,8 +44,8 @@ class TestCANAeroFrameBus:
         assert rcvd_frame.value() == pytest.approx(100.02)
 
     def test_multiple_frames(self, virtual_bus):
-        frames = [
-            CANAeroFrame.build(
+        messages = [
+            build(
                 can_id=0x01,
                 node_id=0xAF,
                 service_code=0x01,
@@ -52,7 +53,7 @@ class TestCANAeroFrameBus:
                 data_type=DataType.FLOAT,
                 values=(100.02,)
             ),
-            CANAeroFrame.build(
+            build(
                 can_id=0x02,
                 node_id=0xBF,
                 service_code=0xAA,
@@ -60,7 +61,7 @@ class TestCANAeroFrameBus:
                 data_type=DataType.FLOAT,
                 values=(2.0,)
             ),
-            CANAeroFrame.build(
+            build(
                 can_id=0x03,
                 node_id=0xCF,
                 service_code=0xCC,
@@ -70,20 +71,20 @@ class TestCANAeroFrameBus:
             )
         ]
 
-        for frame in frames:
-            msg = can.Message(arbitration_id=frame.can_id,
-                              data=frame.encode(), is_extended_id=False)
-            virtual_bus.send(msg)
+        for msg in messages:
+            can_msg = can.Message(arbitration_id=msg.can_id,
+                                  data=encode(msg), is_extended_id=False)
+            virtual_bus.send(can_msg)
 
         recvd_frames = []
-        for _ in frames:
-            msg = virtual_bus.recv(timeout=1.0)
-            assert msg is not None, 'No Message Received'
-            recvd_frames.append(CANAeroFrame.decode(
-                msg.arbitration_id, msg.data))
+        for _ in messages:
+            can_msg = virtual_bus.recv(timeout=1.0)
+            assert can_msg is not None, 'No Message Received'
+            recvd_frames.append(decode(
+                can_msg.arbitration_id, can_msg.data))
 
-        assert len(frames) == len(recvd_frames)
-        for sent, received in zip(frames, recvd_frames):
+        assert len(messages) == len(recvd_frames)
+        for sent, received in zip(messages, recvd_frames):
             assert sent == received
 
     def test_no_message_timeout(self, virtual_bus):

@@ -1,15 +1,12 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Iterable, Optional, Tuple
+from typing import Callable, Dict, Iterable, Optional
 import time
 
 from pint.registry import Quantity
 
-from .enums import TransmissionInterval
-from .frame import CANAeroFrame
-from .datatypes import pack
-from .directory import IdentifierDirectory
-from .enums import DataType
+from .enums import TransmissionInterval, DataType
+from .frame import CANASMessage, build
 
 """
 From CANAS 17 specification: 6.2 - Transmission Slot Concept
@@ -42,7 +39,7 @@ class TTEntry:
     """Schedule entry mapping slot + interval"""
     slot: TTSlot
     interval: TransmissionInterval
-    build_frame: Callable[[], Optional[CANAeroFrame]]
+    build_frame: Callable[[], Optional[CANASMessage]]
 
 
 @dataclass
@@ -63,7 +60,7 @@ class TTSchedule:
 class TTScheduler:
     """clock agnostic scheduler"""
 
-    def __init__(self, schedule: TTSchedule, send: Callable[[CANAeroFrame], None],
+    def __init__(self, schedule: TTSchedule, send: Callable[[CANASMessage], None],
                  now: Callable[[], float] | None = None) -> None:
         self.schedule = schedule
         self.send = send
@@ -88,10 +85,10 @@ class TTScheduler:
 How to use
 from src.canaerospace import directory
 from
-def build_pitch_frame() -> Optional[CANAeroFrame]:
+def build_pitch_frame() -> Optional[CANASMessage]:
     param = directory.by_name("pitch")
     val:float = your_sensor.read_pitch_deg()
-    return CANAeroFrame.build(
+    return build(
         can_id=param.can_id,
         node_id=param.node_id,
         data_type=param.data_type,

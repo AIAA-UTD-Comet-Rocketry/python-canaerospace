@@ -1,13 +1,16 @@
 from unittest.mock import Mock
 
-from src.canaerospace.frame import CANAeroFrame
+from src.canaerospace.frame import build
 from src.canaerospace.enums import DataType, ServiceCode, CANAeroMessageTypeID
 from src.canaerospace.services import NodeServiceHandler
 from tests.conftest import MY_NODE_ID
 
 
-def make_frame(msg_id, node_id, data_type: DataType, srv_code, msg_code, *payload):
-    return CANAeroFrame.build(
+nsl_min = CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0]
+
+
+def make_message(msg_id, node_id, data_type: DataType, srv_code, msg_code, *payload):
+    return build(
         can_id=msg_id,
         node_id=node_id,
         data_type=data_type,
@@ -23,22 +26,24 @@ class TestStdData:
         handler = NodeServiceHandler(send_callback, MY_NODE_ID)
 
         # Act
-        request_frame = make_frame(
-            msg_id=CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0],
-            node_id=MY_NODE_ID,
-            data_type=DataType.MEMID,
-            srv_code=int(ServiceCode.DDS),
-            msg_code=123)
-        handler.on_request(request_frame)
+        request_message = make_message(
+            nsl_min,
+            MY_NODE_ID,
+            DataType.NODATA,
+            int(ServiceCode.DDS.value),
+            123
+        )
+
+        handler.on_request(request_message)
 
         # Assert
         send_callback.assert_called_once()
-        response_frame: CANAeroFrame = send_callback.call_args[0][0]
+        response_message = send_callback.call_args[0][0]
 
-        assert response_frame.can_id == request_frame.can_id + 1
-        assert response_frame.service_code == int(ServiceCode.DDS)
-        assert response_frame.data_type == DataType.LONG
-        assert response_frame.values() == (0,)  # Current implementation returns 0
+        assert response_message.can_id == request_message.can_id + 1
+        assert response_message.service_code == int(ServiceCode.DDS.value)
+        assert response_message.data_type == DataType.LONG
+        assert response_message.values() == (0,)
 
     def test_dus_request(self):
         # Arrange
@@ -46,19 +51,20 @@ class TestStdData:
         handler = NodeServiceHandler(send_callback, MY_NODE_ID)
 
         # Act
-        request_frame = make_frame(
-            msg_id=CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0],
-            node_id=MY_NODE_ID,
-            data_type=DataType.MEMID,
-            srv_code=int(ServiceCode.DUS),
-            msg_code=456)
-        handler.on_request(request_frame)
+        request_message = make_message(
+            nsl_min,
+            MY_NODE_ID,
+            DataType.NODATA,
+            int(ServiceCode.DUS.value),
+            255
+        )
+        handler.on_request(request_message)
 
         # Assert
         send_callback.assert_called_once()
-        response_frame: CANAeroFrame = send_callback.call_args[0][0]
+        response_message = send_callback.call_args[0][0]
 
-        assert response_frame.can_id == request_frame.can_id + 1
-        assert response_frame.service_code == int(ServiceCode.DUS)
-        assert response_frame.data_type == DataType.LONG
-        assert response_frame.values() == (0,)  # Current implementation returns 0
+        assert response_message.can_id == request_message.can_id + 1
+        assert response_message.service_code == int(ServiceCode.DUS.value)
+        assert response_message.data_type == DataType.LONG
+        assert response_message.values() == (0,)

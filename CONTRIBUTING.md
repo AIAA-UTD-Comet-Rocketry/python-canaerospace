@@ -54,9 +54,7 @@ To add a new set of CANAerospace messages, such as for a custom system like rock
 
 **Example:** `src/canaerospace/identifier_distribution/rocketry.py`
 ```python
-from src.canaerospace.enums import DataType
 def get_rocketry_parameters():
-
     return [
         {
             'name': 'tank_pressure',
@@ -73,8 +71,10 @@ def get_rocketry_parameters():
 The library is designed to be transport-agnostic. To add a new transport layer:
 
 1.  Create a new class that implements the `BusAdapter` protocol defined in `src/canaerospace/driver.py`.
-2.  This class must have `send(message)` and `recv(timeout)` methods.
+2.  This class must have `send(iface, frame)` and `set_filters(iface, filters)` methods.
 3.  Instantiate your `CANAerospaceInstance` with your new transport adapter.
+
+See the `README.md` for a detailed example of how to create a Redis-based transport layer.
 
 ### 4. New Services
 
@@ -89,8 +89,28 @@ Services are handled by the `NodeServiceHandler` in `src/canaerospace/services.p
 
 Units are managed by the `CANAerospaceUnitSystem` in `src/canaerospace/units.py`.
 
-1.  Add a new entry to the `_unit_map` dictionary in the `_build_unit_map` method.
-2.  The key should be the string identifier for the unit, and the value should be a `pint` `Quantity` object.
+To add a new unit:
+
+1.  **Add the unit to the `_build_unit_map` method** in the `CANAerospaceUnitSystem` class. The key should be the string identifier for the unit, and the value should be a `pint` `Quantity` object.
+
+    ```python
+    self._unit_map = {
+        # ... existing units
+        "my_new_unit": self._ureg.my_new_unit,
+    }
+    ```
+
+2.  **If the unit is not built into `pint`**, you must also add a custom definition for it in the `_add_custom_definitions` method. Use a `try...except` block to avoid errors if the unit is already defined in a different version of `pint`.
+
+    ```python
+    def _add_custom_definitions(self):
+        try:
+            _ = self._ureg.my_new_unit
+        except pint.errors.UndefinedUnitError:
+            self._ureg.define('my_new_unit = 123 * meter / second')
+    ```
+
+3.  **Add a test** for your new unit in `tests/test_units.py` to ensure it is correctly defined and handled.
 
 ## Testing
 
