@@ -118,3 +118,7 @@ dmypy.json
 .DS_Store
 # IDE Specifics
 .idea
+
+# Project specific
+# extras contains a local copy of CANAS 17, not to be added to the repo
+extras

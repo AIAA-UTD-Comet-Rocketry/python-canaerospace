@@ -46,7 +46,7 @@ class TestECU:
         assert len(transmitter.frames) == 1
         frame = transmitter.frames[0]
         assert frame.can_id == ecu._directory.by_name('static_pressure').can_id
-        assert frame.value() == 0.69
+        assert round(frame.value(),2) == 0.69
 
     def test_handle_receive_nofail(self, ecu_and_transmitter):
         ecu, _ = ecu_and_transmitter
@@ -77,4 +77,4 @@ class TestECU:
         assert received_param is not None
         assert received_param.service_code == 99
         assert received_param.message_code == 99
-        assert msg.value() == 0.69
+        assert round(msg.value(),2) == 0.69

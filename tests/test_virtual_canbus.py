@@ -1,23 +1,26 @@
+from collections.abc import Generator
+
 import can
 import pytest
 
-from src.canaerospace.directory import IdentifierDirectory, default_directory
+from src.canaerospace import CANASMessage
+from src.canaerospace.directory import IdentifierDirectory, default_directory, ParameterDef
 from src.canaerospace.enums import ServiceCode
 from src.canaerospace.frame import build, decode, encode
 from src.canaerospace.transport.virtual import get_bus
 
 
 @pytest.fixture
-def virtual_bus():
+def virtual_bus() -> Generator:
     bus = get_bus()
     yield bus
     bus.shutdown()
 
 
 @pytest.fixture
-def test_frame():
+def test_frame() -> CANASMessage:
     d: IdentifierDirectory = default_directory()
-    param = d.by_name('static_pressure')
+    param: ParameterDef = d.by_name('static_pressure')
     return build(
         can_id=param.can_id,
         node_id=0x01,
