@@ -317,8 +317,7 @@ class CANAerospaceInstance:
     def service_set_state(self, service_code: int, pstate: Any | None):
         sub = self._service_subs.get(service_code)
         if sub is None:
-            raise ValueError(f"Service with code {
-                             service_code} is not registered")
+            raise ValueError(f"Service with code {service_code} is not registered")
         sub.pstate = pstate
 
     def service_send_request(self, message: CANASMessage):
