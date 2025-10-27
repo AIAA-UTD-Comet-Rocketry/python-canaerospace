@@ -22,7 +22,7 @@ jobs:
         pip install ruff mypy
     - name: Run ruff
       run: |
-        ruff check src
+        ruff check .
 #    - name: Run mypy
 #     run: |
 #        mypy tests
