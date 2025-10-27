@@ -290,8 +290,7 @@ class CANAerospaceInstance:
                          callback_response: Callable[[ServiceResponseArgs], None] | None,
                          pstate: Any | None = None):
         if service_code in self._service_subs:
-            raise ValueError(f"Service with code {
-                             service_code} is already registered")
+            raise ValueError(f"Service with code {service_code} is already registered")
 
         sub = ServiceSubscription(
             service_code=service_code,
