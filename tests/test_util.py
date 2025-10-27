@@ -5,7 +5,7 @@ from src.canaerospace.frame import build
 
 
 class TestDump:
-    def test_can_frame_buf_space(self):
+    def test_can_frame_buf_space(self) -> None:
         """
         This test mirrors the C++ test 'DumpTest, CanFrameBufSpace'.
         It checks if the string representation of a CANASMessage fits within
@@ -28,7 +28,7 @@ class TestDump:
         dump_str = str(msg)
         assert len(dump_str) < DUMP_BUF_LEN
 
-    def test_message_buf_space(self):
+    def test_message_buf_space(self) -> None:
         """
         This test mirrors the C++ test 'DumpTest, MessageBufSpace'.
         It checks if the string representation of a CANASMessage fits within

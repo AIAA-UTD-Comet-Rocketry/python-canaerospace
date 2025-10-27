@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 name = "canaerospace"
 version = "0.1.0"
 description = "Python implementation of the C++ CANaerospace Speciication ( by www.stockflightsystems.com) and the library by mjs513 https://github.com/mjs513/CANaerospace"
-authors = [{name = "Fred Enrriquez", email = "fenrriquez[at][gmail][com]"}]
+authors = [{name = "Fred Enrriquez, AIAA UTD Comet Rocketry, Payload", email = "fenrriquez@gmail.com"}]
 license = {text = "MIT"}
 readme = "README.md"
 requires-python = ">=3.10"
@@ -32,3 +32,7 @@ select = ["E","F","I","UP","B","SIM"]
 python_version = "3.11"
 warn_unused_ignores = true
 strict = true
+check_untyped_defs = true
+
+[tool.setuptools.package-data]
+"canaerospace" = ["py.typed"]

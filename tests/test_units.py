@@ -7,7 +7,7 @@ from src.canaerospace.units import default_unit_system
 # Fuzzing test for the unit system
 @given(unit_key=st.sampled_from(list(default_unit_system.unit_map.keys())),
        value=st.floats(allow_nan=False, allow_infinity=False))
-def test_unit_fuzzing(unit_key, value):
+def test_unit_fuzzing(unit_key, value) -> None:
     """
     This test uses hypothesis to fuzz the unit system.
     It randomly selects a unit from the unit_map and a random float value,
