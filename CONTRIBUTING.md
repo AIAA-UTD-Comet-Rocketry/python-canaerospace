@@ -71,8 +71,10 @@ def get_rocketry_parameters():
 The library is designed to be transport-agnostic. To add a new transport layer:
 
 1.  Create a new class that implements the `BusAdapter` protocol defined in `src/canaerospace/driver.py`.
-2.  This class must have `send(message)` and `recv(timeout)` methods.
+2.  This class must have `send(iface, frame)` and `set_filters(iface, filters)` methods.
 3.  Instantiate your `CANAerospaceInstance` with your new transport adapter.
+
+See the `README.md` for a detailed example of how to create a Redis-based transport layer.
 
 ### 4. New Services
 
