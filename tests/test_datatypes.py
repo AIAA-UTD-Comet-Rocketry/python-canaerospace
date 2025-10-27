@@ -1,5 +1,6 @@
 import pytest
-from src.canaerospace.datatypes import pack, unpack, PackingError
+
+from src.canaerospace.datatypes import PackingError, pack, unpack
 from src.canaerospace.enums import DataType
 
 

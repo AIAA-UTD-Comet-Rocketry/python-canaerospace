@@ -121,3 +121,31 @@ pytest
 ```
 
 This will automatically discover and run all the tests in the `tests/` directory.
+
+# How to Manually Trigger the Linter
+
+Your project is configured to use `ruff` for linting and `mypy` for type checking. You can run these tools manually from the command line to check your code before committing.
+
+## Running `ruff`
+
+To run the linter, execute the following command in the root of your project:
+
+```bash
+ruff check .
+```
+
+To automatically fix linting errors, you can run:
+
+```bash
+ruff check . --fix
+```
+
+### Running `mypy`
+
+To run the type checker, execute this command:
+
+```bash
+mypy src
+```
+
+By running these commands before you commit, you can catch and fix issues early, ensuring your commits pass the CI checks on the first try.

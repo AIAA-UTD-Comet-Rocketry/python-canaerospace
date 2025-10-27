@@ -1,9 +1,9 @@
 from __future__ import annotations
-from dataclasses import dataclass
-from typing import Optional
 
-from .enums import DataType
+from dataclasses import dataclass
+
 from .datatypes import pack, unpack
+from .enums import DataType
 
 
 @dataclass(frozen=True)
@@ -14,9 +14,9 @@ class CANASMessage:
     service_code: int
     message_code: int
     data: bytes  # Exactly 4 bytes!
-    timestamp: Optional[int] = 0
-    channel: Optional[str] = ''
-    is_rx: Optional[bool] = False
+    timestamp: int | None = 0
+    channel: str | None = ''
+    is_rx: bool | None = False
 
     def __post_init__(self):
         if self.data_type == DataType.NODATA:

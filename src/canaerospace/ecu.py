@@ -1,9 +1,10 @@
 from __future__ import annotations
+
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Dict, Optional
-from .enums import DataType
-from .frame import CANASMessage, build
+
 from .directory import IdentifierDirectory, ParameterDef
+from .frame import CANASMessage, build
 
 
 @dataclass
@@ -19,7 +20,7 @@ class ECU:
         self._node_id = node_id
         self._directory = directory
         self._transmitter = transmitter
-        self._params: Dict[str, Parameter] = {}
+        self._params: dict[str, Parameter] = {}
 
     def _has_param(self, name: str) -> bool:
         return name in self._params
@@ -28,7 +29,7 @@ class ECU:
         self._params[name] = Parameter(
             name=name, param_def=self._directory.by_name(name))
 
-    def unregister(self, name: str) -> Optional[Parameter]:
+    def unregister(self, name: str) -> Parameter | None:
         if not self._has_param(name):
             return
         return self._params.pop(name)
@@ -48,7 +49,7 @@ class ECU:
         self._transmitter(msg)
         return msg
 
-    def handle_receive(self, msg: CANASMessage) -> Optional[Parameter]:
+    def handle_receive(self, msg: CANASMessage) -> Parameter | None:
         """ @TODO Send a message system wide that a new message was received for event driven support"""
         try:
             definition = self._directory.by_id(msg.can_id)

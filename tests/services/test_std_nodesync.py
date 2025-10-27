@@ -1,7 +1,7 @@
 from unittest.mock import Mock
 
+from src.canaerospace.enums import CANAeroMessageTypeID, DataType, ServiceCode
 from src.canaerospace.frame import build
-from src.canaerospace.enums import DataType, ServiceCode, CANAeroMessageTypeID
 from src.canaerospace.services import NodeServiceHandler
 from tests.conftest import MY_NODE_ID
 

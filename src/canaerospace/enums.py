@@ -1,5 +1,6 @@
 from __future__ import annotations
-from enum import IntEnum, Enum
+
+from enum import Enum, IntEnum
 
 
 class MessageType(IntEnum):
@@ -99,7 +100,7 @@ class ErrorCode(IntEnum):
 
 
 class NodeServiceCode(IntEnum):
-    """CANAerospace Node Services codes"""
+    """CANAS Node Services codes"""
     pass
 
 

@@ -1,5 +1,6 @@
-import pytest
 from types import SimpleNamespace
+
+import pytest
 
 from src.canaerospace import DataType
 from src.canaerospace.frame import build

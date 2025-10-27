@@ -1,7 +1,7 @@
 import pytest
 
+from src.canaerospace.directory import IdentifierDirectory, default_directory
 from src.canaerospace.enums import DataType
-from src.canaerospace.directory import default_directory, IdentifierDirectory
 from src.canaerospace.identifier_distribution.aircraft_engine import get_aircraft_engine_parameters
 from src.canaerospace.identifier_distribution.electric_system_data import get_electric_system_data_parameters
 from src.canaerospace.identifier_distribution.flight_controls import get_flight_controls_parameters
@@ -59,7 +59,11 @@ def sections_data():
             '5.4': ['rotor_1_rpm', 'gearbox_1_oil_temperature'],
             '5.5': ['hydraulic_system_1_pressure', 'hydraulic_system_1_fluid_quantity'],
             '5.6': ['ac_system_1_voltage', 'dc_system_1_current', 'prop_9_iceguard_dc_current'],
-            '5.7': ['active_nav_system_waypoint_latitude', 'nav_waypoint_maximum_radar_height', 'dme_2_distance', 'true_heading'],
+            '5.7': [
+                'active_nav_system_waypoint_latitude',
+                'nav_waypoint_maximum_radar_height',
+                'dme_2_distance',
+                'true_heading'],
             '5.8': ['gear_lever_switches', 'landing_gear_3_brake_pad_thickness'],
             '5.9': ['utc', 'cabin_pressure']
         }
@@ -74,7 +78,7 @@ class TestSectionDirectories:
         """
         sections = sections_data['sections']
         expected_data = sections_data['expected']
-        for k in sections.keys():
+        for k in sections:
             expected = expected_data.get(k, None)
             assert expected is not None
             section_param_names = [p['name'] for p in sections[k]]

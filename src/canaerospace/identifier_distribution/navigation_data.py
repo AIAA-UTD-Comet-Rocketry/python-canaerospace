@@ -1,4 +1,4 @@
-from src.canaerospace import DataType
+from src.canaerospace.datatypes import DataType
 from src.canaerospace.units import unit_map as units
 
 
@@ -127,8 +127,8 @@ def get_navigation_data_parameters():
             "unit": units.get("deg"), },
             {"name": "auxiliary_nav_system_aircraft_longitude", "can_id": 1060, "data_type": DataType.FLOAT,
             "unit": units.get("deg"), },
-            {"name": "auxiliary_nav_system_aircraft_height_above_ellipsoid", "can_id": 1061, "data_type": DataType.FLOAT,
-            "unit": units.get("m"), },
+            {"name": "auxiliary_nav_system_aircraft_height_above_ellipsoid",
+             "can_id": 1061, "data_type": DataType.FLOAT, "unit": units.get("m"), },
             {"name": "auxiliary_nav_system_aircraft_ground_speed", "can_id": 1062, "data_type": DataType.FLOAT,
             "unit": units.get("m/s"), },
             {"name": "auxiliary_nav_system_aircraft_true_track", "can_id": 1063, "data_type": DataType.FLOAT,

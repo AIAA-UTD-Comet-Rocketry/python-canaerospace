@@ -1,22 +1,27 @@
 from __future__ import annotations
+
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, Optional, Any
+from typing import Any
 
-from .driver import CANFrame, CANFilterConfig, CAN_MASK_STDID, CANFlag, CAN_MASK_EXTID
-from .enums import MessageGroupID, DataType
-from .frame import CANASMessage, decode, encode, build
-
+from .constants import ALL_IFACES, BROADCAST_NODE_ID, REDUND_CHAN_MULT
+from .core import MessageGroup
+from .driver import CAN_MASK_EXTID, CAN_MASK_STDID, CANFilterConfig, CANFlag, CANFrame
+from .enums import DataType, MessageGroupID
+from .frame import CANASMessage, build, decode, encode
 from .types import (
     CANAeroConfig,
-    ParamSubscription,
+    HookArgs,
     ParamAdvertisement,
+    ParamCallbackArgs,
+    ParamSubscription,
+    ServiceFrameHistoryEntry,
+    ServicePollArgs,
+    ServiceRequestArgs,
+    ServiceResponseArgs,
     ServiceSubscription,
     service_channel_to_message_id,
-    ParamCallbackArgs,
-    ServiceResponseArgs, ServiceRequestArgs, ServicePollArgs, HookArgs, ServiceFrameHistoryEntry
 )
-from .constants import BROADCAST_NODE_ID, REDUND_CHAN_MULT, ALL_IFACES
-from .core import MessageGroup
 
 
 @dataclass
@@ -37,7 +42,7 @@ class CANAerospaceInstance:
         for i in range(self.config.iface_count):
             self.set_filters(i, [rtr_filter])
 
-    def update_timestamp(self, iface: int, frame: Optional[CANFrame], timestamp: int):
+    def update_timestamp(self, iface: int, frame: CANFrame | None, timestamp: int):
         if frame is not None and not (0 <= iface < self.config.iface_count):
             raise ValueError("Invalid interface index")
 
@@ -140,14 +145,20 @@ class CANAerospaceInstance:
                 )
                 sub.callback_poll(args)
 
-    def _handle_received_param(self, sub: ParamSubscription, msg_id: int, msg: CANASMessage, redund_ch: int, timestamp: int):
+    def _handle_received_param(self,
+                               sub: ParamSubscription,
+                               msg_id: int, msg: CANASMessage,
+                               redund_ch: int, timestamp: int):
         if not (0 <= redund_ch < sub.redund_count):
             return
 
         cache_entry = sub.redund_cache[redund_ch]
 
-        if cache_entry.timestamp_usec > 0 and (timestamp - cache_entry.timestamp_usec) < self.config.repeat_timeout_usec:
-            if cache_entry.message:
+        if (
+                cache_entry.timestamp_usec > 0
+                and (timestamp - cache_entry.timestamp_usec) < self.config.repeat_timeout_usec
+                and cache_entry.message
+        ):
                 msg_code_diff = MessageGroup.diff_u8(
                     msg.message_code, cache_entry.message.message_code)
                 if msg_code_diff <= 0:
@@ -172,7 +183,12 @@ class CANAerospaceInstance:
     def set_filters(self, iface: int, filters: list[CANFilterConfig]) -> int:
         return self.config.bus.set_filters(iface, filters)
 
-    def _issue_message_hook_callback(self, iface: int, message_id: int, message: CANASMessage, redundant_channel: int, timestamp_usec: int):
+    def _issue_message_hook_callback(self,
+                                     iface: int,
+                                     message_id: int,
+                                     message: CANASMessage,
+                                     redundant_channel: int,
+                                     timestamp_usec: int):
         if self.config.hook is None:
             return
 
@@ -180,7 +196,11 @@ class CANAerospaceInstance:
                         redund_channel_id=redundant_channel, timestamp_usec=timestamp_usec)
         self.config.hook(args)
 
-    def param_subscribe(self, msg_id: int, redund_chan_count: int, callback: Optional[Callable[[ParamCallbackArgs], None]], callback_arg: Optional[Any] = None):
+    def param_subscribe(self,
+                        msg_id: int,
+                        redund_chan_count: int,
+                        callback: Callable[[ParamCallbackArgs], None] | None,
+                        callback_arg: Any | None = None):
         if MessageGroup.detect_message_group_id_from_id(msg_id) != MessageGroupID.PARAMETER:
             raise ValueError("Bad message ID for parameter subscription")
         if redund_chan_count < 1:
@@ -265,9 +285,12 @@ class CANAerospaceInstance:
 
         self._generic_send(iface, msg_id, MessageGroupID.PARAMETER, message)
 
-    def service_register(self, service_code: int, callback_poll: Optional[Callable[[ServicePollArgs], None]],
-                         callback_request: Optional[Callable[[ServiceRequestArgs], None]],
-                         callback_response: Optional[Callable[[ServiceResponseArgs], None]], pstate: Optional[Any] = None):
+    def service_register(self,
+                         service_code: int,
+                         callback_poll: Callable[[ServicePollArgs], None] | None,
+                         callback_request: Callable[[ServiceRequestArgs], None] | None,
+                         callback_response: Callable[[ServiceResponseArgs], None] | None,
+                         pstate: Any | None = None):
         if service_code in self._service_subs:
             raise ValueError(f"Service with code {
                              service_code} is already registered")
@@ -289,14 +312,14 @@ class CANAerospaceInstance:
                              service_code} is not registered")
         del self._service_subs[service_code]
 
-    def service_get_state(self, service_code: int) -> Optional[Any]:
+    def service_get_state(self, service_code: int) -> Any | None:
         sub = self._service_subs.get(service_code)
         if sub is None:
             raise ValueError(f"Service with code {
                              service_code} is not registered")
         return sub.pstate
 
-    def service_set_state(self, service_code: int, pstate: Optional[Any]):
+    def service_set_state(self, service_code: int, pstate: Any | None):
         sub = self._service_subs.get(service_code)
         if sub is None:
             raise ValueError(f"Service with code {

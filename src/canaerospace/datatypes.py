@@ -1,6 +1,7 @@
 from __future__ import annotations
-from typing import Tuple
+
 import struct
+
 from .enums import DataType
 
 # As per CANAS 1.7 Spec - Use Big Endian (BE) for wire-representation
@@ -103,7 +104,7 @@ def pack(data_type: DataType, *values: int | float | str) -> bytes:
                            values}: {e}") from e
 
 
-def unpack(data_type: DataType, data: bytes, precision: int = 2) -> Tuple[int | float, ...]:
+def unpack(data_type: DataType, data: bytes, precision: int = 2) -> tuple[int | float, ...]:
     payload = data[:4]
     try:
         match data_type:

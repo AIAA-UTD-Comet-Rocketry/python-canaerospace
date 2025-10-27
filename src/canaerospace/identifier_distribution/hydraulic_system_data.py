@@ -1,4 +1,4 @@
-from src.canaerospace import DataType
+from src.canaerospace.datatypes import DataType
 from src.canaerospace.units import unit_map as units
 
 
