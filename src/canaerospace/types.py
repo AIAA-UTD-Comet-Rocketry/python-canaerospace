@@ -4,7 +4,7 @@ from typing import Callable, Optional, Any, List, TYPE_CHECKING
 
 from .driver import BusAdapter
 from .enums import CANAeroServiceChannelID, CANAeroMessageTypeID
-from .frame import CANASMessage, CANAeroFrame
+from .frame import CANASMessage
 from .constants import BROADCAST_NODE_ID, MAX_NODES
 
 # Use a TYPE_CHECKING block to import protocols for static analysis
@@ -34,7 +34,7 @@ class HookArgs(TimestampedArg):
 
 @dataclass
 class ParamCallbackArgs(TimestampedArg):
-    message: CANAeroFrame
+    message: CANASMessage
     argument: str
     message_id: int
     redund_channel_id: int
@@ -48,14 +48,14 @@ class ServicePollArgs(TimestampedArg):
 @dataclass
 class ServiceRequestArgs(TimestampedArg):
     state: str
-    message: CANAeroFrame
+    message: CANASMessage
     service_channel: int
 
 
 @dataclass
 class ServiceResponseArgs(TimestampedArg):
     state: str
-    message: CANAeroFrame
+    message: CANASMessage
 
 
 @dataclass
@@ -86,6 +86,7 @@ class ParamAdvertisement:
 
 @dataclass
 class ServiceFrameHistoryEntry:
+    node_id: int = 0
     ifaces_mask: int = 0xFF
     message_code: int = 0
     timestamp_usec: int = 0

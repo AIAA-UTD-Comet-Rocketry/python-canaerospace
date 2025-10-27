@@ -2,8 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Dict, Optional
 from .enums import DataType
-from .frame import CANAeroFrame
-from .datatypes import pack
+from .frame import CANASMessage, build
 from .directory import IdentifierDirectory, ParameterDef
 
 
@@ -16,7 +15,7 @@ class Parameter:
 
 
 class ECU:
-    def __init__(self, node_id: int, directory: IdentifierDirectory, transmitter: Callable[[CANAeroFrame], None]):
+    def __init__(self, node_id: int, directory: IdentifierDirectory, transmitter: Callable[[CANASMessage], None]):
         self._node_id = node_id
         self._directory = directory
         self._transmitter = transmitter
@@ -34,11 +33,11 @@ class ECU:
             return
         return self._params.pop(name)
 
-    def set(self, name: str, *values: int | float) -> CANAeroFrame:
+    def set(self, name: str, *values: int | float) -> CANASMessage:
         param = self._params[name]
         param.message_code = (param.message_code + 1) & 0xFF
 
-        frame = CANAeroFrame.build(
+        msg = build(
             can_id=param.param_def.can_id,
             node_id=self._node_id,
             data_type=param.param_def.data_type,
@@ -46,13 +45,13 @@ class ECU:
             message_code=param.message_code,
             values=values
         )
-        self._transmitter(frame)
-        return frame
+        self._transmitter(msg)
+        return msg
 
-    def handle_receive(self, frame: CANAeroFrame) -> Optional[Parameter]:
+    def handle_receive(self, msg: CANASMessage) -> Optional[Parameter]:
         """ @TODO Send a message system wide that a new message was received for event driven support"""
         try:
-            definition = self._directory.by_id(frame.can_id)
+            definition = self._directory.by_id(msg.can_id)
         except KeyError:
             return None  # No available definition for the can_id in the frame
 
@@ -62,6 +61,6 @@ class ECU:
         else:
             param = self._params.get(definition.name)
 
-        param.message_code = frame.message_code
-        param.service_code = frame.service_code
+        param.message_code = msg.message_code
+        param.service_code = msg.service_code
         return param

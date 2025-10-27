@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import Mock
 
-from src.canaerospace import CANAeroFrame
+from src.canaerospace.frame import CANASMessage, build
 from src.canaerospace.enums import ServiceCode, DataType
 from src.canaerospace.services import NodeServiceHandler
 
@@ -20,7 +20,7 @@ class TestService:
         handler, recorder = service_handler_and_recorder
         handler.set_ids_info(hw_rev=1, sw_rev=1)
 
-        request = CANAeroFrame.build(
+        request = build(
             can_id=0x01,
             node_id=0x01,
             data_type=DataType.NODATA,
@@ -34,7 +34,7 @@ class TestService:
 
         # Assert
         recorder.assert_called_once()
-        response: CANAeroFrame = recorder.call_args[0][0]
+        response: CANASMessage = recorder.call_args[0][0]
 
         assert response is not None
         assert response.node_id == 0x01
@@ -45,18 +45,19 @@ class TestService:
 
     def test_css_ack(self, service_handler_and_recorder):
         handler, recorder = service_handler_and_recorder
-        request = CANAeroFrame.build(
+        request = build(
             can_id=0x02,
             node_id=0x01,
             data_type=DataType.NODATA,
             service_code=int(ServiceCode.CSS),
-            message_code=2
+            message_code=2,
+            values=()
         )
 
         handler.on_request(request)
 
         recorder.assert_called_once()
-        response: CANAeroFrame = recorder.call_args[0][0]
+        response: CANASMessage = recorder.call_args[0][0]
 
         assert response is not None
         assert response.can_id == 0x03
@@ -67,18 +68,19 @@ class TestService:
         handler, recorder = service_handler_and_recorder
         for service_code in [ServiceCode.NSS, ServiceCode.NIS]:
             recorder.reset_mock()  # Reset mock for each loop iteration
-            req = CANAeroFrame.build(
+            req = build(
                 can_id=0x01,
                 node_id=0x01,
                 data_type=DataType.NODATA,
                 service_code=int(service_code),
-                message_code=1
+                message_code=1,
+                values=()
             )
 
             handler.on_request(req)
 
             recorder.assert_called_once()
-            response: CANAeroFrame = recorder.call_args[0][0]
+            response: CANASMessage = recorder.call_args[0][0]
 
             assert response is not None
             assert response.node_id == 0x01

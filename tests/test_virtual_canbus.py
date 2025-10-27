@@ -3,7 +3,7 @@ import can
 
 from src.canaerospace.directory import default_directory, IdentifierDirectory
 from src.canaerospace.enums import ServiceCode
-from src.canaerospace.frame import CANAeroFrame
+from src.canaerospace.frame import build, encode, decode
 from src.canaerospace.transport.virtual import get_bus
 
 
@@ -17,12 +17,12 @@ def virtual_bus():
 @pytest.fixture
 def test_frame():
     d: IdentifierDirectory = default_directory()
-    param = d.by_name('pitch')
-    return CANAeroFrame.build(
+    param = d.by_name('static_pressure')
+    return build(
         can_id=param.can_id,
         node_id=0x01,
         data_type=param.data_type,
-        service_code=int(ServiceCode.BSS),
+        service_code=int(ServiceCode.BSS.value),
         message_code=0x01,
         values=(0.64,)
     )
@@ -31,15 +31,17 @@ def test_frame():
 class TestVirtualCanbus:
     def test_send_and_receive_frame(self, virtual_bus, test_frame):
         # Create a python-can message
+        encoded_msg = encode(test_frame)
         msg_to_send = can.Message(
             arbitration_id=test_frame.can_id,
-            data=test_frame.encode(),
-            is_extended_id=False
+            data=encoded_msg,
+            is_extended_id=False,
+            dlc=8
         )
 
         virtual_bus.send(msg_to_send)
         received_msg = virtual_bus.recv(timeout=1)
 
         assert received_msg is not None
-        assert received_msg.arbitration_id == test_frame.can_id
-        assert received_msg.data == test_frame.encode()
+        decoded_msg = decode(received_msg.arbitration_id, received_msg.data)
+        assert decoded_msg == test_frame

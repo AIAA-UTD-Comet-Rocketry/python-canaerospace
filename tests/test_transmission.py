@@ -1,7 +1,8 @@
 import pytest
 from types import SimpleNamespace
 
-from src.canaerospace import CANAeroFrame, DataType
+from src.canaerospace import DataType
+from src.canaerospace.frame import build
 from src.canaerospace.transmission import TTSchedule, TTScheduler
 from src.canaerospace.transmission_slots import build_entries_for_builder
 
@@ -21,7 +22,7 @@ def transmission_setup():
         return state.time_now
 
     def frame_builder(can_id, **kwargs):
-        return lambda: CANAeroFrame.build(
+        return lambda: build(
             can_id=can_id,
             node_id=0x01,
             data_type=DataType.FLOAT,
@@ -38,6 +39,7 @@ def transmission_setup():
         return [f.can_id for f in state.sent].count(can_id)
 
     return SimpleNamespace(
+        sent=state.sent,
         send=send,
         now=now,
         frame_builder=frame_builder,

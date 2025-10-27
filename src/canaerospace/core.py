@@ -20,8 +20,6 @@ class MessageGroup:
         ):
             return MessageGroupID.SERVICE
 
-        # The msg_id of the message isn't something we were expecting.
-        # Short of panic, return a Whiskey Tango Foxtrot type
         return MessageGroupID.WTF
 
     @staticmethod

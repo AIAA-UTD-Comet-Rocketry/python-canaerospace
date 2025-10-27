@@ -22,6 +22,7 @@ class CANFrame:
     @property
     def data(self):
         return self._data[: self.dlc]
+        # return self._data
 
     @staticmethod
     def validate_dlc(dlc) -> bool:
@@ -103,7 +104,7 @@ try:
             bus.send(msg)
             return 1
 
-        def send_multiple(self, ifaces: [int], frame: CANFrame) -> [int]:
+        def send_multiple(self, ifaces: list[int], frame: CANFrame) -> list[int]:
             results = []
             for int_index in ifaces:
                 results.append(self.send(iface=int_index, frame=frame))

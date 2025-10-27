@@ -23,7 +23,7 @@ To get started with development, you'll need to have Python 3.10+ and `pip` inst
 
 ```bash
 # Clone the repository
-git clone https://github.com/SirFixAL0t/python-canaerospace.git
+git clone https://github.com/your-username/python-canaerospace.git
 cd python-canaerospace
 
 # Create and activate a virtual environment
@@ -54,9 +54,7 @@ To add a new set of CANAerospace messages, such as for a custom system like rock
 
 **Example:** `src/canaerospace/identifier_distribution/rocketry.py`
 ```python
-from src.canaerospace.enums import DataType
 def get_rocketry_parameters():
-
     return [
         {
             'name': 'tank_pressure',
@@ -89,8 +87,28 @@ Services are handled by the `NodeServiceHandler` in `src/canaerospace/services.p
 
 Units are managed by the `CANAerospaceUnitSystem` in `src/canaerospace/units.py`.
 
-1.  Add a new entry to the `_unit_map` dictionary in the `_build_unit_map` method.
-2.  The key should be the string identifier for the unit, and the value should be a `pint` `Quantity` object.
+To add a new unit:
+
+1.  **Add the unit to the `_build_unit_map` method** in the `CANAerospaceUnitSystem` class. The key should be the string identifier for the unit, and the value should be a `pint` `Quantity` object.
+
+    ```python
+    self._unit_map = {
+        # ... existing units
+        "my_new_unit": self._ureg.my_new_unit,
+    }
+    ```
+
+2.  **If the unit is not built into `pint`**, you must also add a custom definition for it in the `_add_custom_definitions` method. Use a `try...except` block to avoid errors if the unit is already defined in a different version of `pint`.
+
+    ```python
+    def _add_custom_definitions(self):
+        try:
+            _ = self._ureg.my_new_unit
+        except pint.errors.UndefinedUnitError:
+            self._ureg.define('my_new_unit = 123 * meter / second')
+    ```
+
+3.  **Add a test** for your new unit in `tests/test_units.py` to ensure it is correctly defined and handled.
 
 ## Testing
 

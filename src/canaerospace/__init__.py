@@ -1,12 +1,12 @@
 from .enums import DataType, MessageType
-from .frame import CANAeroFrame
+from .frame import CANASMessage
 from .ecu import ECU, Parameter
 from .services import NodeServiceHandler
 
 __all__ = [
     "DataType",
     "MessageType",
-    "CANAeroFrame",
+    "CANASMessage",
     "ECU",
     "Parameter",
     "NodeServiceHandler",
