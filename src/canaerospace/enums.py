@@ -47,6 +47,12 @@ class DataType(IntEnum):
     DOUBLEH = 0x1E
     DOUBLEL = 0x1F
     RESVD = 0x20  # Codes 0x20-0x63 are reserved
+    SHORT3 = 0x21
+    USHORT3 = 0x22
+    SHORT4 = 0x23
+    USHORT4 = 0x24
+    LONG2 = 0x25
+    ULONG2 = 0x26
     RESVD_BEGIN_ = 0x64
     # Codes 0x64-0xFF are to be used in User-Defined DataTypes
 

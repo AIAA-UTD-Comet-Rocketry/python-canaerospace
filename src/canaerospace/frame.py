@@ -21,8 +21,8 @@ class CANASMessage:
     def __post_init__(self):
         if self.data_type == DataType.NODATA:
             return
-        if len(self.data) != 4:
-            raise ValueError("Data must be 4 bytes long")
+        if len(self.data) > 4:
+            raise ValueError("Data must be at most 4 bytes long")
 
     def __str__(self):
         return (f"id=0x{self.can_id:08X} nid={self.node_id} dt={self.data_type.name} sc={self.service_code} "
@@ -62,5 +62,5 @@ def decode(can_id: int, raw8: bytes) -> CANASMessage:
 
 def build(can_id: int, node_id: int, data_type: DataType, service_code: int, message_code: int,
           values: tuple[int | float | str, ...]) -> CANASMessage:
-    payload = pack(data_type, *values)
+    payload = pack(data_type, *values).ljust(4, b'\x00')
     return CANASMessage(can_id, node_id, data_type, service_code, message_code, payload)

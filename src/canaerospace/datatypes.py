@@ -93,53 +93,113 @@ def pack(data_type: DataType, *values: int | float | str) -> bytes:
                     raise PackingError(
                         "ACHAR4 requires a four-character string or four single characters")
 
+            case DataType.SHORT2 | DataType.USHORT2:
+                if len(values) != 2:
+                    raise PackingError(f"{data_type.name} requires two values")
+                fmt = "hh" if data_type == DataType.SHORT2 else "HH"
+                payload = struct.pack(BE + fmt, *[int(v) for v in values])
+
+            case DataType.LONG2 | DataType.ULONG2:
+                if len(values) != 2:
+                    raise PackingError(f"{data_type.name} requires two values")
+                fmt = "ii" if data_type == DataType.LONG2 else "II"
+                payload = struct.pack(BE + fmt, *[int(v) for v in values])
+
+            case DataType.CHAR3 | DataType.UCHAR3:
+                if len(values) != 3:
+                    raise PackingError(f"{data_type.name} requires three values")
+                fmt = "bbb" if data_type == DataType.CHAR3 else "BBB"
+                payload = struct.pack(BE + fmt, *[int(v) for v in values])
+
+            case DataType.ACHAR3:
+                if len(values) == 1 and isinstance(values[0], str) and len(values[0]) == 3:
+                    payload = values[0].encode('ascii')
+                elif len(values) == 3 and all(isinstance(v, str) and len(v) == 1 for v in values):
+                    payload = "".join(values).encode('ascii')
+                else:
+                    raise PackingError(
+                        "ACHAR3 requires a three-character string or three single characters")
+
+            case DataType.SHORT3 | DataType.USHORT3:
+                if len(values) != 3:
+                    raise PackingError(f"{data_type.name} requires three values")
+                fmt = "hhh" if data_type == DataType.SHORT3 else "HHH"
+                payload = struct.pack(BE + fmt, *[int(v) for v in values])
+
+            case DataType.SHORT4 | DataType.USHORT4:
+                if len(values) != 4:
+                    raise PackingError(f"{data_type.name} requires four values")
+                fmt = "hhhh" if data_type == DataType.SHORT4 else "HHHH"
+                payload = struct.pack(BE + fmt, *[int(v) for v in values])
+
             case _:
                 raise PackingError(
                     f"Unsupported or reserved data type for packing: {data_type.name}")
 
-        return payload.ljust(4, b'\x00')
+        return payload
 
     except (struct.error, TypeError, ValueError, AttributeError, IndexError) as e:
         raise PackingError(f"Failed to pack {data_type.name} with values {
                            values}: {e}") from e
 
 
-def unpack(data_type: DataType, data: bytes, precision: int = 2) -> tuple[int | float, ...]:
-    payload = data[:4]
+def unpack(data_type: DataType, data: bytes) -> tuple[int | float, ...]:
     try:
         match data_type:
             case DataType.NODATA:
                 return ()
             case DataType.FLOAT:
-                return (round(struct.unpack(BE + "f", payload)[0], precision),)
+                return struct.unpack(BE + "f", data[:4])
             case DataType.LONG:
-                return (struct.unpack(BE + "i", payload)[0],)
+                return (struct.unpack(BE + "i", data[:4])[0],)
             case DataType.ULONG | DataType.MEMID:
-                return (struct.unpack(BE + "I", payload)[0],)
+                return (struct.unpack(BE + "I", data[:4])[0],)
             case DataType.SHORT:
-                return (struct.unpack(BE + "h", payload[:2])[0],)
+                return (struct.unpack(BE + "h", data[:2])[0],)
             case DataType.USHORT:
-                return (struct.unpack(BE + "H", payload[:2])[0],)
+                return (struct.unpack(BE + "H", data[:2])[0],)
             case DataType.CHAR:
-                return (struct.unpack(BE + "b", payload[:1])[0],)
+                return (struct.unpack(BE + "b", data[:1])[0],)
             case DataType.UCHAR:
-                return (struct.unpack(BE + "B", payload[:1])[0],)
+                return (struct.unpack(BE + "B", data[:1])[0],)
             case DataType.ACHAR:
-                return (payload[:1].decode('ascii'),)
+                return (data[:1].decode('ascii'),)
             case DataType.CHAR2:
-                return struct.unpack(BE + "bb", payload[:2])
+                return struct.unpack(BE + "bb", data[:2])
             case DataType.UCHAR2:
-                return struct.unpack(BE + "BB", payload[:2])
+                return struct.unpack(BE + "BB", data[:2])
             case DataType.ACHAR2:
-                return tuple(payload[:2].decode('ascii'))
+                return tuple(data[:2].decode('ascii'))
             case DataType.CHAR4:
-                return struct.unpack(BE + "bbbb", payload)
+                return struct.unpack(BE + "bbbb", data[:4])
             case DataType.UCHAR4:
-                return struct.unpack(BE + "BBBB", payload)
+                return struct.unpack(BE + "BBBB", data[:4])
             case DataType.ACHAR4:
-                return tuple(payload.decode('ascii'))
+                return tuple(data[:4].decode('ascii'))
             case DataType.DOUBLEH | DataType.DOUBLEL:
-                return (round(struct.unpack(BE + "I", payload)[0], precision),)
+                return (struct.unpack(BE + "I", data[:4])[0],)
+            case DataType.SHORT2:
+                return struct.unpack(BE + "hh", data[:4])
+            case DataType.USHORT2:
+                return struct.unpack(BE + "HH", data[:4])
+            case DataType.LONG2:
+                return struct.unpack(BE + "ii", data[:8])
+            case DataType.ULONG2:
+                return struct.unpack(BE + "II", data[:8])
+            case DataType.CHAR3:
+                return struct.unpack(BE + "bbb", data[:3])
+            case DataType.UCHAR3:
+                return struct.unpack(BE + "BBB", data[:3])
+            case DataType.ACHAR3:
+                return tuple(data[:3].decode('ascii'))
+            case DataType.SHORT3:
+                return struct.unpack(BE + "hhh", data[:6])
+            case DataType.USHORT3:
+                return struct.unpack(BE + "HHH", data[:6])
+            case DataType.SHORT4:
+                return struct.unpack(BE + "hhhh", data[:8])
+            case DataType.USHORT4:
+                return struct.unpack(BE + "HHHH", data[:8])
             case _:
                 raise PackingError(
                     f"Unsupported or reserved data type for unpacking: {data_type.name}")
