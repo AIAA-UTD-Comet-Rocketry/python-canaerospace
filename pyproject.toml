@@ -14,7 +14,7 @@ requires-python = ">=3.10"
 dependencies = [
 "python-can>=4.3; platform_system == 'Linux'",
 "typing-extensions>=4.8",
-"Pint==0.25",
+"Pint>=0.25",
 ]
 
 
