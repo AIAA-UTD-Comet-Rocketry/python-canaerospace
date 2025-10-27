@@ -13,8 +13,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
 "python-can>=4.3; platform_system == 'Linux'",
-"typing-extensions>=4.8",
-"pint>=0.25",
+"typing-extensions>=4.8"
 ]
 
 
