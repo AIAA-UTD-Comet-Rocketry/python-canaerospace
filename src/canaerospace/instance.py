@@ -306,15 +306,13 @@ class CANAerospaceInstance:
 
     def service_unregister(self, service_code: int):
         if service_code not in self._service_subs:
-            raise ValueError(f"Service with code {
-                             service_code} is not registered")
+            raise ValueError(f"Service with code {service_code} is not registered")
         del self._service_subs[service_code]
 
     def service_get_state(self, service_code: int) -> Any | None:
         sub = self._service_subs.get(service_code)
         if sub is None:
-            raise ValueError(f"Service with code {
-                             service_code} is not registered")
+            raise ValueError(f"Service with code {service_code} is not registered")
         return sub.pstate
 
     def service_set_state(self, service_code: int, pstate: Any | None):
