@@ -1,7 +1,8 @@
 from __future__ import annotations
-from dataclasses import dataclass, field
+
 import math
 import time
+from dataclasses import dataclass
 
 
 class CANASSwitchReasons:
@@ -36,15 +37,10 @@ class CANASGRRInstance:
         self.last_switch_timestamp_usec = 0
 
     def _is_config_ok(self, config: CANASGRRConfig) -> bool:
-        if config.num_channels <= 0:
-            return False
-        if config.channel_timeout_usec <= 0:
-            return False
-        if not math.isfinite(config.fom_hysteresis) or config.fom_hysteresis < 0.0:
-            return False
-        if config.fom_hysteresis == 0.0 and config.min_fom_switch_interval_usec == 0:
-            return False
-        return True
+        return (config.num_channels > 0 and
+                config.channel_timeout_usec > 0 and
+                math.isfinite(config.fom_hysteresis) and config.fom_hysteresis >= 0.0 and
+                (config.fom_hysteresis != 0.0 or config.min_fom_switch_interval_usec != 0))
 
     def get_active_channel(self) -> int:
         return self.active_channel

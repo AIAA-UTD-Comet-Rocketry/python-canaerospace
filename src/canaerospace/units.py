@@ -1,4 +1,4 @@
-from typing import Dict
+
 import pint
 
 
@@ -63,7 +63,7 @@ class CANASUnitSystem:
         return self._ureg.Quantity
 
     @property
-    def unit_map(self) -> Dict[str, pint.Quantity]:
+    def unit_map(self) -> dict[str, pint.Quantity]:
         """A map of string identifiers to unit objects."""
         return self._unit_map
 

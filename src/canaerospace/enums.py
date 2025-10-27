@@ -1,5 +1,6 @@
 from __future__ import annotations
-from enum import IntEnum, Enum
+
+from enum import Enum, IntEnum
 
 
 class MessageType(IntEnum):

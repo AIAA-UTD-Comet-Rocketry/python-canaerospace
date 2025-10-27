@@ -1,17 +1,18 @@
+from collections.abc import Callable
 from unittest.mock import Mock, create_autospec
-from typing import Callable
+
 import pytest
 
-from src.canaerospace.driver import CANFrame, BusAdapter
+from src.canaerospace.driver import BusAdapter, CANFrame
+from src.canaerospace.instance import CANAerospaceInstance
 from src.canaerospace.protocols import (
     HookCallback,
     ParamCallback,
     ServicePollCallback,
     ServiceRequestCallback,
-    ServiceResponseCallback
+    ServiceResponseCallback,
 )
 from src.canaerospace.types import CANAeroConfig
-from src.canaerospace.instance import CANAerospaceInstance
 
 IFACE_COUNT = 3
 MY_NODE_ID = 42

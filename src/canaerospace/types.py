@@ -1,11 +1,13 @@
 from __future__ import annotations
-from dataclasses import dataclass, field
-from typing import Callable, Optional, Any, List, TYPE_CHECKING
 
-from .driver import BusAdapter
-from .enums import CANAeroServiceChannelID, CANAeroMessageTypeID
-from .frame import CANASMessage
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
 from .constants import BROADCAST_NODE_ID, MAX_NODES
+from .driver import BusAdapter
+from .enums import CANAeroMessageTypeID, CANAeroServiceChannelID
+from .frame import CANASMessage
 
 # Use a TYPE_CHECKING block to import protocols for static analysis
 # without creating a circular import at runtime.
@@ -15,7 +17,7 @@ if TYPE_CHECKING:
         ParamCallback,
         ServicePollCallback,
         ServiceRequestCallback,
-        ServiceResponseCallback
+        ServiceResponseCallback,
     )
 
 
@@ -61,16 +63,16 @@ class ServiceResponseArgs(TimestampedArg):
 @dataclass
 class ParamCacheEntry:
     timestamp_usec: int = 0
-    message: Optional[CANASMessage] = None
+    message: CANASMessage | None = None
 
 
 @dataclass
 class ParamSubscription:
     message_id: int
     redund_count: int
-    callback: Optional['ParamCallback']
-    callback_arg: Optional[Any]
-    redund_cache: List[ParamCacheEntry] = field(init=False)
+    callback: ParamCallback | None
+    callback_arg: Any | None
+    redund_cache: list[ParamCacheEntry] = field(init=False)
 
     def __post_init__(self):
         self.redund_cache = [ParamCacheEntry()
@@ -96,11 +98,11 @@ class ServiceFrameHistoryEntry:
 class ServiceSubscription:
     service_code: int
     history_len: int
-    pstate: Optional[Any]
-    callback_poll: Optional['ServicePollCallback']
-    callback_request: Optional['ServiceRequestCallback']
-    callback_response: Optional['ServiceResponseCallback']
-    history: List[ServiceFrameHistoryEntry] = field(init=False)
+    pstate: Any | None
+    callback_poll: ServicePollCallback | None
+    callback_request: ServiceRequestCallback | None
+    callback_response: ServiceResponseCallback | None
+    history: list[ServiceFrameHistoryEntry] = field(init=False)
 
     def __post_init__(self):
         self.history = [ServiceFrameHistoryEntry()
@@ -113,10 +115,13 @@ FilterFn = Callable[[], int]
 
 
 def service_channel_to_message_id(ch: int, is_request: bool) -> int:
-    if CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[0] <= ch <= CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[1]:
+    if (CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[0] <=
+            ch <=
+            CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[1]):
         base = CANAeroMessageTypeID.NODE_SERVICE_HIGH.value[0]
         offset = ch * 2
-    elif CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[0] <= ch <= CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[1]:
+    elif (CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[0] <=
+          ch <= CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[1]):
         base = CANAeroMessageTypeID.NODE_SERVICE_LOW.value[0]
         offset = (
             ch - CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[0]) * 2
@@ -134,9 +139,9 @@ class CANAeroConfig:
     filter_fn: FilterFn
 
     node_id: int
-    filters: List
+    filters: list
 
-    hook: Optional['HookCallback'] = None
+    hook: HookCallback | None = None
     iface_count: int = 1
     filters_per_iface: int = 0
     service_request_timeout_usec: int = 250_000
@@ -148,7 +153,9 @@ class CANAeroConfig:
 
     def is_service_channel_valid(self):
         return (
-            CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[0] <= self.service_channel <= CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[1] or
+            (CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[0] <=
+             self.service_channel
+             <= CANAeroServiceChannelID.SERVICE_CHANNEL_HIGH.value[1]) or
             CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[
                 0] <= self.service_channel <= CANAeroServiceChannelID.SERVICE_CHANNEL_LOW.value[1]
         )
@@ -162,6 +169,4 @@ class CANAeroConfig:
             return False
         if not self.filters and self.filters_per_iface > 0:
             return False
-        if self.node_id == BROADCAST_NODE_ID:
-            return False
-        return True
+        return self.node_id == BROADCAST_NODE_ID

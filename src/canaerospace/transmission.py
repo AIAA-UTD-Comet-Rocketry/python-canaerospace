@@ -1,12 +1,13 @@
 from __future__ import annotations
-from dataclasses import dataclass, field
-from typing import Callable, Dict, Iterable, Optional
+
 import time
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
 
 from pint.registry import Quantity
 
-from .enums import TransmissionInterval, DataType
-from .frame import CANASMessage, build
+from .enums import DataType, TransmissionInterval
+from .frame import CANASMessage
 
 """
 From CANAS 17 specification: 6.2 - Transmission Slot Concept
@@ -23,7 +24,7 @@ class TTSlot:
     """A transmission slot within a minor time frame"""
     phase: str  # 'A', 'B', etc
     index: int  # 0, 1, etc
-    byte: Optional[int]  # For multi-bytes messages
+    byte: int | None  # For multi-bytes messages
     param_name: str
     unit: Quantity
     can_id: int
@@ -39,13 +40,13 @@ class TTEntry:
     """Schedule entry mapping slot + interval"""
     slot: TTSlot
     interval: TransmissionInterval
-    build_frame: Callable[[], Optional[CANASMessage]]
+    build_frame: Callable[[], CANASMessage | None]
 
 
 @dataclass
 class TTSchedule:
     """Holds TTEntries and provide lookup functionality"""
-    entries: Dict[str, TTEntry] = field(default_factory=dict)
+    entries: dict[str, TTEntry] = field(default_factory=dict)
 
     def register(self, entry: TTEntry) -> None:
         key = entry.slot.key
@@ -65,7 +66,7 @@ class TTScheduler:
         self.schedule = schedule
         self.send = send
         self.now = now or time.monotonic
-        self._next: Dict[str, float] = {}
+        self._next: dict[str, float] = {}
         for e in schedule.items():
             self._next[e.slot.key] = self.now()
 

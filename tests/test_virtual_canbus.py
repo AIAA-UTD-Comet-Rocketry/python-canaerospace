@@ -1,9 +1,9 @@
-import pytest
 import can
+import pytest
 
-from src.canaerospace.directory import default_directory, IdentifierDirectory
+from src.canaerospace.directory import IdentifierDirectory, default_directory
 from src.canaerospace.enums import ServiceCode
-from src.canaerospace.frame import build, encode, decode
+from src.canaerospace.frame import build, decode, encode
 from src.canaerospace.transport.virtual import get_bus
 
 

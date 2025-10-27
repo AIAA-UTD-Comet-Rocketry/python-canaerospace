@@ -1,11 +1,13 @@
 from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import Dict, Optional, Any, List
+from typing import Any
 
 from pint.registry import Quantity
 
-from .enums import DataType
 from src.canaerospace.identifier_distribution.flight_state import get_flight_state_data_parameters
+
+from .enums import DataType
 from .identifier_distribution.aircraft_engine import get_aircraft_engine_parameters
 from .identifier_distribution.electric_system_data import get_electric_system_data_parameters
 from .identifier_distribution.flight_controls import get_flight_controls_parameters
@@ -29,8 +31,8 @@ class IdentifierDirectory:
     """ Holds the identifier distribution. Either default or user-defined"""
 
     def __init__(self) -> None:
-        self._by_name: Dict[str, ParameterDef] = {}
-        self._by_id: Dict[int, ParameterDef] = {}
+        self._by_name: dict[str, ParameterDef] = {}
+        self._by_id: dict[int, ParameterDef] = {}
 
     def is_parameter_def_unique(self, param: ParameterDef) -> bool:
         return param.name not in self._by_name and param.can_id not in self._by_id
@@ -45,20 +47,20 @@ class IdentifierDirectory:
         self._by_name[param.name] = param
         self._by_id[param.can_id] = param
 
-    def by_name_safe(self, name: str) -> Optional[ParameterDef]:
+    def by_name_safe(self, name: str) -> ParameterDef | None:
         return self._by_name.get(name, None)
 
-    def by_id_safe(self, can_id: int) -> Optional[ParameterDef]:
+    def by_id_safe(self, can_id: int) -> ParameterDef | None:
         return self._by_id.get(can_id, None)
 
-    def by_name(self, name: str) -> Optional[ParameterDef]:
+    def by_name(self, name: str) -> ParameterDef | None:
         return self._by_name[name]
 
-    def by_id(self, can_id: int) -> Optional[ParameterDef]:
+    def by_id(self, can_id: int) -> ParameterDef | None:
         return self._by_id[can_id]
 
 
-def get_parameters_from_config(configuration: IdentifierDistributionConfiguration) -> List[Dict[str, Any]]:
+def get_parameters_from_config(configuration: IdentifierDistributionConfiguration) -> list[dict[str, Any]]:
     parameters = []
 
     if configuration.FLIGHT_STATE:
@@ -91,7 +93,7 @@ def get_parameters_from_config(configuration: IdentifierDistributionConfiguratio
     return parameters
 
 
-def default_directory(configuration: Optional[IdentifierDistributionConfiguration] = None) -> IdentifierDirectory:
+def default_directory(configuration: IdentifierDistributionConfiguration | None = None) -> IdentifierDirectory:
     directory = IdentifierDirectory()
 
     if configuration is None:

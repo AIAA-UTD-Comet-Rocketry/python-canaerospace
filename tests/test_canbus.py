@@ -1,8 +1,8 @@
-import pytest
 import can
+import pytest
 
 from src.canaerospace import DataType
-from src.canaerospace.frame import build, encode, decode
+from src.canaerospace.frame import build, decode, encode
 
 
 @pytest.fixture
@@ -84,7 +84,7 @@ class TestCANAeroFrameBus:
                 can_msg.arbitration_id, can_msg.data))
 
         assert len(messages) == len(recvd_frames)
-        for sent, received in zip(messages, recvd_frames):
+        for sent, received in zip(messages, recvd_frames, strict=True):
             assert sent == received
 
     def test_no_message_timeout(self, virtual_bus):

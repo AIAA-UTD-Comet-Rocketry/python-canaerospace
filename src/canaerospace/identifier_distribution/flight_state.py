@@ -1,13 +1,15 @@
-from typing import Dict
 
-from src.canaerospace import DataType
+from src.canaerospace.datatypes import DataType
 from src.canaerospace.units import unit_map as units
 
 
-def get_flight_state_data_parameters() -> list[Dict[str, int | float | str | DataType]]:
+def get_flight_state_data_parameters() -> list[dict[str, int | float | str | DataType]]:
     """Flight State / Air Data. CANAS 17 5.1"""
     return [
-        # @TODO Change grams for weight, degree_per_second to rotation_per_unit_time, etc instead of the literal name of the unit
+        # @TODO Change(instead of the literal name of the unit):
+        #  grams for weight,
+        #  degree_per_second to rotation_per_unit_time
+        #
         {"name": "body_long_accel", "can_id": 300,
             "data_type": DataType.FLOAT, "unit": units.get("gravity")},
         {"name": "body_lat_accel", "can_id": 301,

@@ -1,8 +1,11 @@
 from __future__ import annotations
+
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import IntFlag
-from typing import Iterable, Optional, Protocol, List
-from can import Message, Bus
+from typing import Protocol
+
+from can import Message
 
 CAN_MASK_STDID: int = 0x000007FF
 CAN_MASK_EXTID: int = 0x1FFFFFFF
@@ -82,7 +85,12 @@ try:
 
     class PythonCANAdapter:
 
-        def __init__(self, buses: Optional[List[can.Bus]] = None, *, interface: str = 'virtual', channel_prefix: str = 'vcan', iface_count: int, bitrate: int = 500_000) -> None:
+        def __init__(self,
+                     buses: list[can.Bus] | None = None, *,
+                     interface: str = 'virtual',
+                     channel_prefix: str = 'vcan',
+                     iface_count: int,
+                     bitrate: int = 500_000) -> None:
             if buses is None:
                 buses = [can.Bus(interface=interface, channel=f'{channel_prefix}{
                                  i}', bitrate=bitrate) for i in range(iface_count)]

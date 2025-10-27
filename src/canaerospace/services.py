@@ -1,6 +1,7 @@
 from __future__ import annotations
+
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Dict, Optional
 
 from .datatypes import pack
 from .enums import DataType, ServiceCode
@@ -18,12 +19,15 @@ class IDSInfo:
 
 class NodeServiceHandler:
 
-    def __init__(self, callback: Callable[[CANASMessage], None], node_id: int, channel_base: int = 0x080) -> None:
+    def __init__(self,
+                 callback: Callable[[CANASMessage], None],
+                 node_id: int,
+                 channel_base: int = 0x080) -> None:
         self._callback = callback
         self._node_id = node_id
         self._channel_base = channel_base
         self._ids = IDSInfo(node_id=node_id)
-        self._handlers: Dict[int, Callable[[CANASMessage], Optional[CANASMessage]]] = {
+        self._handlers: dict[int, Callable[[CANASMessage], CANASMessage | None]] = {
             ServiceCode.IDS.value: self._handle_ids,
             ServiceCode.NSS.value: self._handle_nss,
             ServiceCode.NIS.value: self._handle_nis,
@@ -42,7 +46,11 @@ class NodeServiceHandler:
             ServiceCode.DIS.value: self._handle_dss
         }
 
-    def set_ids_info(self, *, hw_rev: int, sw_rev: int, identifier_distribution: int = 0, header_type: int = 0) -> None:
+    def set_ids_info(self, *,
+                     hw_rev: int,
+                     sw_rev: int,
+                     identifier_distribution: int = 0,
+                     header_type: int = 0) -> None:
         self._ids.hw_rev = hw_rev & 0xFF
         self._ids.sw_rev = sw_rev & 0xFF
         self._ids.identifier_distribution = identifier_distribution & 0xFF
@@ -57,7 +65,12 @@ class NodeServiceHandler:
             self._callback(resp)
 
     @staticmethod
-    def _reply(request: CANASMessage, *, data_type: DataType, service_code: int, message_code: int, payload: bytes = None) -> CANASMessage:
+    def _reply(
+            request: CANASMessage, *,
+            data_type: DataType,
+            service_code: int,
+            message_code: int,
+            payload: bytes = None) -> CANASMessage:
         return CANASMessage(
             can_id=request.can_id + 1,
             node_id=request.node_id,
