@@ -139,8 +139,8 @@ def pack(data_type: DataType, *values: int | float | str) -> bytes:
         return payload
 
     except (struct.error, TypeError, ValueError, AttributeError, IndexError) as e:
-        raise PackingError(f"Failed to pack {data_type.name} with values {
-                           values}: {e}") from e
+        raise PackingError(
+            f"Failed to pack {data_type.name} with values {values}: {e}") from e
 
 
 def unpack(data_type: DataType, data: bytes) -> tuple[int | float, ...]:
@@ -204,5 +204,5 @@ def unpack(data_type: DataType, data: bytes) -> tuple[int | float, ...]:
                 raise PackingError(
                     f"Unsupported or reserved data type for unpacking: {data_type.name}")
     except (struct.error, UnicodeDecodeError) as e:
-        raise PackingError(f"Failed to unpack {
-                           data_type} from data {data}: {e}") from e
+        raise PackingError(
+            f"Failed to unpack {data_type} from data {data}: {e}") from e

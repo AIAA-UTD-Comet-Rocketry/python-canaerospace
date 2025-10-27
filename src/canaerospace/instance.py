@@ -206,8 +206,7 @@ class CANAerospaceInstance:
         if redund_chan_count < 1:
             raise ValueError("Redundancy channel count must be at least 1")
         if msg_id in self._param_subs:
-            raise ValueError(f"Subscription for message ID {
-                             msg_id} already exists")
+            raise ValueError(f"Subscription for message ID {msg_id} already exists")
 
         sub = ParamSubscription(
             message_id=msg_id,
@@ -222,8 +221,7 @@ class CANAerospaceInstance:
         if MessageGroup.detect_message_group_id_from_id(msg_id) != MessageGroupID.PARAMETER:
             raise ValueError("Bad message ID for parameter advertisement")
         if msg_id in self._param_advs:
-            raise ValueError(f"Advertisement for message ID {
-                             msg_id} already exists")
+            raise ValueError(f"Advertisement for message ID {msg_id} already exists")
 
         if self.config.iface_count < 2:
             interlaced = False
@@ -292,8 +290,7 @@ class CANAerospaceInstance:
                          callback_response: Callable[[ServiceResponseArgs], None] | None,
                          pstate: Any | None = None):
         if service_code in self._service_subs:
-            raise ValueError(f"Service with code {
-                             service_code} is already registered")
+            raise ValueError(f"Service with code {service_code} is already registered")
 
         sub = ServiceSubscription(
             service_code=service_code,
@@ -308,22 +305,19 @@ class CANAerospaceInstance:
 
     def service_unregister(self, service_code: int):
         if service_code not in self._service_subs:
-            raise ValueError(f"Service with code {
-                             service_code} is not registered")
+            raise ValueError(f"Service with code {service_code} is not registered")
         del self._service_subs[service_code]
 
     def service_get_state(self, service_code: int) -> Any | None:
         sub = self._service_subs.get(service_code)
         if sub is None:
-            raise ValueError(f"Service with code {
-                             service_code} is not registered")
+            raise ValueError(f"Service with code {service_code} is not registered")
         return sub.pstate
 
     def service_set_state(self, service_code: int, pstate: Any | None):
         sub = self._service_subs.get(service_code)
         if sub is None:
-            raise ValueError(f"Service with code {
-                             service_code} is not registered")
+            raise ValueError(f"Service with code {service_code} is not registered")
         sub.pstate = pstate
 
     def service_send_request(self, message: CANASMessage):

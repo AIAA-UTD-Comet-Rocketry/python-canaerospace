@@ -18,11 +18,11 @@ class CANASUnitSystem:
         """Builds the map of standard, built-in unit strings to pint Quantity objects."""
         self._unit_map = {
             "norm": self._ureg.dimensionless,
-            "gravity": self._ureg.meter_per_second_squared,
+            "gravity": self._ureg.meter / (self._ureg.second**2),
             "grams": self._ureg.gram,
             "degree": self._ureg.degree,
             "degree_per_second": self._ureg.degree / self._ureg.second,
-            "meter_second_square": self._ureg.meter_per_second_squared,
+            "meter_second_square": self._ureg.meter / (self._ureg.second**2),
             "meter_per_second": self._ureg.meter / self._ureg.second,
             "meter": self._ureg.meter,
             "hertz": self._ureg.hertz,

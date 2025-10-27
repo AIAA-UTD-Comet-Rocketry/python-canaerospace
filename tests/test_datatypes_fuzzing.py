@@ -87,7 +87,9 @@ def test_uchar_fuzzing(value: int):
     assert unpacked[0] == value
 
 
-@given(st.text(alphabet=st.characters(min_codepoint=0, max_codepoint=127), min_size=1, max_size=1))
+@given(st.text(
+    alphabet=st.characters(min_codepoint=0, max_codepoint=127),
+    min_size=1, max_size=1))
 def test_achar_fuzzing(value: str):
     """Test that packing and unpacking an ACHAR returns the same value."""
     packed = pack(DataType.ACHAR, value)
@@ -98,7 +100,9 @@ def test_achar_fuzzing(value: str):
     assert unpacked[0] == value
 
 
-@given(st.tuples(st.integers(min_value=-128, max_value=127), st.integers(min_value=-128, max_value=127)))
+@given(st.tuples(
+    st.integers(min_value=-128, max_value=127),
+    st.integers(min_value=-128, max_value=127)))
 def test_char2_fuzzing(values: tuple[int, int]):
     """Test that packing and unpacking a CHAR2 returns the same values."""
     packed = pack(DataType.CHAR2, *values)
@@ -109,7 +113,9 @@ def test_char2_fuzzing(values: tuple[int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=0, max_value=255), st.integers(min_value=0, max_value=255)))
+@given(st.tuples(
+    st.integers(min_value=0, max_value=255),
+    st.integers(min_value=0, max_value=255)))
 def test_uchar2_fuzzing(values: tuple[int, int]):
     """Test that packing and unpacking a UCHAR2 returns the same values."""
     packed = pack(DataType.UCHAR2, *values)
@@ -120,7 +126,9 @@ def test_uchar2_fuzzing(values: tuple[int, int]):
     assert unpacked == values
 
 
-@given(st.text(alphabet=st.characters(min_codepoint=0, max_codepoint=127), min_size=2, max_size=2))
+@given(st.text(
+    alphabet=st.characters(min_codepoint=0, max_codepoint=127),
+    min_size=2, max_size=2))
 def test_achar2_fuzzing(value: str):
     """Test that packing and unpacking an ACHAR2 returns the same value."""
     packed = pack(DataType.ACHAR2, value)
@@ -131,7 +139,9 @@ def test_achar2_fuzzing(value: str):
     assert "".join(unpacked) == value
 
 
-@given(st.tuples(st.integers(min_value=-128, max_value=127), st.integers(min_value=-128, max_value=127), st.integers(min_value=-128, max_value=127)))
+@given(st.tuples(st.integers(min_value=-128, max_value=127),
+                 st.integers(min_value=-128, max_value=127),
+                 st.integers(min_value=-128, max_value=127)))
 def test_char3_fuzzing(values: tuple[int, int, int]):
     """Test that packing and unpacking a CHAR3 returns the same values."""
     packed = pack(DataType.CHAR3, *values)
@@ -142,7 +152,9 @@ def test_char3_fuzzing(values: tuple[int, int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=0, max_value=255), st.integers(min_value=0, max_value=255), st.integers(min_value=0, max_value=255)))
+@given(st.tuples(st.integers(min_value=0, max_value=255),
+                 st.integers(min_value=0, max_value=255),
+                 st.integers(min_value=0, max_value=255)))
 def test_uchar3_fuzzing(values: tuple[int, int, int]):
     """Test that packing and unpacking a UCHAR3 returns the same values."""
     packed = pack(DataType.UCHAR3, *values)
@@ -153,7 +165,9 @@ def test_uchar3_fuzzing(values: tuple[int, int, int]):
     assert unpacked == values
 
 
-@given(st.text(alphabet=st.characters(min_codepoint=0, max_codepoint=127), min_size=3, max_size=3))
+@given(st.text(
+    alphabet=st.characters(min_codepoint=0, max_codepoint=127),
+    min_size=3, max_size=3))
 def test_achar3_fuzzing(value: str):
     """Test that packing and unpacking an ACHAR3 returns the same value."""
     packed = pack(DataType.ACHAR3, value)
@@ -164,7 +178,10 @@ def test_achar3_fuzzing(value: str):
     assert "".join(unpacked) == value
 
 
-@given(st.tuples(st.integers(min_value=-128, max_value=127), st.integers(min_value=-128, max_value=127), st.integers(min_value=-128, max_value=127), st.integers(min_value=-128, max_value=127)))
+@given(st.tuples(st.integers(min_value=-128, max_value=127),
+                 st.integers(min_value=-128, max_value=127),
+                 st.integers(min_value=-128, max_value=127),
+                 st.integers(min_value=-128, max_value=127)))
 def test_char4_fuzzing(values: tuple[int, int, int, int]):
     """Test that packing and unpacking a CHAR4 returns the same values."""
     packed = pack(DataType.CHAR4, *values)
@@ -175,7 +192,10 @@ def test_char4_fuzzing(values: tuple[int, int, int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=0, max_value=255), st.integers(min_value=0, max_value=255), st.integers(min_value=0, max_value=255), st.integers(min_value=0, max_value=255)))
+@given(st.tuples(st.integers(min_value=0, max_value=255),
+                 st.integers(min_value=0, max_value=255),
+                 st.integers(min_value=0, max_value=255),
+                 st.integers(min_value=0, max_value=255)))
 def test_uchar4_fuzzing(values: tuple[int, int, int, int]):
     """Test that packing and unpacking a UCHAR4 returns the same values."""
     packed = pack(DataType.UCHAR4, *values)
@@ -186,7 +206,9 @@ def test_uchar4_fuzzing(values: tuple[int, int, int, int]):
     assert unpacked == values
 
 
-@given(st.text(alphabet=st.characters(min_codepoint=0, max_codepoint=127), min_size=4, max_size=4))
+@given(st.text(
+    alphabet=st.characters(min_codepoint=0, max_codepoint=127),
+    min_size=4, max_size=4))
 def test_achar4_fuzzing(value: str):
     """Test that packing and unpacking an ACHAR4 returns the same value."""
     packed = pack(DataType.ACHAR4, value)
@@ -197,7 +219,9 @@ def test_achar4_fuzzing(value: str):
     assert "".join(unpacked) == value
 
 
-@given(st.tuples(st.integers(min_value=-2**15, max_value=2**15 - 1), st.integers(min_value=-2**15, max_value=2**15 - 1)))
+@given(st.tuples(
+    st.integers(min_value=-2**15, max_value=2**15 - 1),
+    st.integers(min_value=-2**15, max_value=2**15 - 1)))
 def test_short2_fuzzing(values: tuple[int, int]):
     """Test that packing and unpacking a SHORT2 returns the same values."""
     packed = pack(DataType.SHORT2, *values)
@@ -208,7 +232,9 @@ def test_short2_fuzzing(values: tuple[int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=0, max_value=2**16 - 1), st.integers(min_value=0, max_value=2**16 - 1)))
+@given(st.tuples(
+    st.integers(min_value=0, max_value=2**16 - 1),
+    st.integers(min_value=0, max_value=2**16 - 1)))
 def test_ushort2_fuzzing(values: tuple[int, int]):
     """Test that packing and unpacking a USHORT2 returns the same values."""
     packed = pack(DataType.USHORT2, *values)
@@ -219,7 +245,10 @@ def test_ushort2_fuzzing(values: tuple[int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=-2**15, max_value=2**15 - 1), st.integers(min_value=-2**15, max_value=2**15 - 1), st.integers(min_value=-2**15, max_value=2**15 - 1)))
+@given(st.tuples(
+    st.integers(min_value=-2**15, max_value=2**15 - 1),
+    st.integers(min_value=-2**15, max_value=2**15 - 1),
+    st.integers(min_value=-2**15, max_value=2**15 - 1)))
 def test_short3_fuzzing(values: tuple[int, int, int]):
     """Test that packing and unpacking a SHORT3 returns the same values."""
     packed = pack(DataType.SHORT3, *values)
@@ -230,7 +259,10 @@ def test_short3_fuzzing(values: tuple[int, int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=0, max_value=2**16 - 1), st.integers(min_value=0, max_value=2**16 - 1), st.integers(min_value=0, max_value=2**16 - 1)))
+@given(st.tuples(
+    st.integers(min_value=0, max_value=2**16 - 1),
+    st.integers(min_value=0, max_value=2**16 - 1),
+    st.integers(min_value=0, max_value=2**16 - 1)))
 def test_ushort3_fuzzing(values: tuple[int, int, int]):
     """Test that packing and unpacking a USHORT3 returns the same values."""
     packed = pack(DataType.USHORT3, *values)
@@ -241,7 +273,11 @@ def test_ushort3_fuzzing(values: tuple[int, int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=-2**15, max_value=2**15 - 1), st.integers(min_value=-2**15, max_value=2**15 - 1), st.integers(min_value=-2**15, max_value=2**15 - 1), st.integers(min_value=-2**15, max_value=2**15 - 1)))
+@given(st.tuples(
+    st.integers(min_value=-2**15, max_value=2**15 - 1),
+    st.integers(min_value=-2**15, max_value=2**15 - 1),
+    st.integers(min_value=-2**15, max_value=2**15 - 1),
+    st.integers(min_value=-2**15, max_value=2**15 - 1)))
 def test_short4_fuzzing(values: tuple[int, int, int, int]):
     """Test that packing and unpacking a SHORT4 returns the same values."""
     packed = pack(DataType.SHORT4, *values)
@@ -252,7 +288,11 @@ def test_short4_fuzzing(values: tuple[int, int, int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=0, max_value=2**16 - 1), st.integers(min_value=0, max_value=2**16 - 1), st.integers(min_value=0, max_value=2**16 - 1), st.integers(min_value=0, max_value=2**16 - 1)))
+@given(st.tuples(
+    st.integers(min_value=0, max_value=2**16 - 1),
+    st.integers(min_value=0, max_value=2**16 - 1),
+    st.integers(min_value=0, max_value=2**16 - 1),
+    st.integers(min_value=0, max_value=2**16 - 1)))
 def test_ushort4_fuzzing(values: tuple[int, int, int, int]):
     """Test that packing and unpacking a USHORT4 returns the same values."""
     packed = pack(DataType.USHORT4, *values)
@@ -263,7 +303,9 @@ def test_ushort4_fuzzing(values: tuple[int, int, int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=-2**31, max_value=2**31 - 1), st.integers(min_value=-2**31, max_value=2**31 - 1)))
+@given(st.tuples(
+    st.integers(min_value=-2**31, max_value=2**31 - 1),
+    st.integers(min_value=-2**31, max_value=2**31 - 1)))
 def test_long2_fuzzing(values: tuple[int, int]):
     """Test that packing and unpacking a LONG2 returns the same values."""
     packed = pack(DataType.LONG2, *values)
@@ -274,7 +316,9 @@ def test_long2_fuzzing(values: tuple[int, int]):
     assert unpacked == values
 
 
-@given(st.tuples(st.integers(min_value=0, max_value=2**32 - 1), st.integers(min_value=0, max_value=2**32 - 1)))
+@given(st.tuples(
+    st.integers(min_value=0, max_value=2**32 - 1),
+    st.integers(min_value=0, max_value=2**32 - 1)))
 def test_ulong2_fuzzing(values: tuple[int, int]):
     """Test that packing and unpacking a ULONG2 returns the same values."""
     packed = pack(DataType.ULONG2, *values)

@@ -49,8 +49,12 @@ class Logging:
         logger = self.create_logger(name, level)
         logger.addHandler(handler)
         # Add a message to denote the initialize parameters of the log file
-        logger.debug(f'Initialized {name} on {log_file}, max_bytes={
-                     max_bytes}, backup_count={backup_count}, with level {get_level_from_int(level)}')
+        logger.debug(
+            f'Initialized \
+            {name} on {log_file}, \
+            max_bytes={max_bytes}, \
+            backup_count={backup_count}, \
+            with level {get_level_from_int(level)}')
         return logger
 
 

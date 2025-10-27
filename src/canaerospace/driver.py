@@ -92,8 +92,9 @@ try:
                      iface_count: int,
                      bitrate: int = 500_000) -> None:
             if buses is None:
-                buses = [can.Bus(interface=interface, channel=f'{channel_prefix}{
-                                 i}', bitrate=bitrate) for i in range(iface_count)]
+                buses = [can.Bus(
+                    interface=interface, channel=f'{channel_prefix}{i}',
+                    bitrate=bitrate) for i in range(iface_count)]
             self._buses = buses
 
         def send(self, iface: int, frame: CANFrame) -> int:
