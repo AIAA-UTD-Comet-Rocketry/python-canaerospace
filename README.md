@@ -1,6 +1,6 @@
 # CANAerospace for Python
 
-A Python implementation of the CANaerospace protocol, designed for hardware-agnostic CAN communication, testing, and simulation.
+A Python implementation of the CANAS protocol, designed for hardware-agnostic CAN communication, testing, and simulation. This entire work is a port of the fantastic C++ library created by MJS513. 
 
 # Features
 * mjs513/CANaerospace Compatible API
@@ -80,11 +80,11 @@ class RedisBus(BusAdapter):
         return None
 ```
 
-Now, you can use this `RedisBus` with the `CANAerospaceInstance`:
+Now, you can use this `RedisBus` with the `CANASInstance`:
 
 ```python
 # main.py
-from src.canaerospace import CANAerospaceInstance, CANAeroConfig
+from src.canaerospace import CANASInstance, CANAeroConfig
 from src.canaerospace.transport.redis import RedisBus
 from src.canaerospace.frame import decode
 import time
@@ -92,7 +92,7 @@ import time
 def main():
     bus = RedisBus(channel='can-bus')
     config = CANAeroConfig(bus=bus, node_id=1)
-    instance = CANAerospaceInstance(config)
+    instance = CANASInstance(config)
 
     while True:
         frame = bus.receive(timeout=1.0)

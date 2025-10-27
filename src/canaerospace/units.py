@@ -2,9 +2,9 @@ from typing import Dict
 import pint
 
 
-class CANAerospaceUnitSystem:
+class CANASUnitSystem:
     """
-    A centralized unit system for the CANAerospace library using pint.
+    A centralized unit system for the CANAS library using pint.
     This class encapsulates the UnitRegistry to avoid global state issues
     and provides a consistent set of units for the library.
     """
@@ -70,7 +70,7 @@ class CANAerospaceUnitSystem:
 
 # Create a singleton instance for the library to use.
 # This provides the convenience of a global system without the risks of global state.
-default_unit_system = CANAerospaceUnitSystem()
+default_unit_system = CANASUnitSystem()
 
 # Expose the key components for easy access throughout the library.
 ureg = default_unit_system.registry

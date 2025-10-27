@@ -99,7 +99,7 @@ class ErrorCode(IntEnum):
 
 
 class NodeServiceCode(IntEnum):
-    """CANAerospace Node Services codes"""
+    """CANAS Node Services codes"""
     pass
 
 
