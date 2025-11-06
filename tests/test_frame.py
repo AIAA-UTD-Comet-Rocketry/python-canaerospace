@@ -1,9 +1,9 @@
 import pytest
 
-from src.canaerospace.datatypes import PackingError
-from src.canaerospace.directory import default_directory
-from src.canaerospace.enums import ServiceCode
-from src.canaerospace.frame import build, decode, encode
+from canaerospace.datatypes import PackingError
+from canaerospace.directory import default_directory
+from canaerospace.enums import ServiceCode
+from canaerospace.frame import build, decode, encode
 
 
 @pytest.fixture

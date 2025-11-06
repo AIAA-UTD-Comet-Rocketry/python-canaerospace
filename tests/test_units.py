@@ -1,7 +1,7 @@
 from hypothesis import given
 from hypothesis import strategies as st
 
-from src.canaerospace.units import default_unit_system
+from canaerospace.units import default_unit_system
 
 
 # Fuzzing test for the unit system

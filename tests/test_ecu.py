@@ -1,8 +1,8 @@
 import pytest
 
-from src.canaerospace import ECU, DataType
-from src.canaerospace.directory import default_directory
-from src.canaerospace.frame import build
+from canaerospace import ECU, DataType
+from canaerospace.directory import default_directory
+from canaerospace.frame import build
 from tests import FakeTransmitter
 
 

@@ -1,10 +1,8 @@
-
-
 import pytest
 
-from src.canaerospace.generic_redundancy_resolver import CANASGRRConfig as GrrConfig
-from src.canaerospace.generic_redundancy_resolver import CANASGRRInstance as Grr
-from src.canaerospace.generic_redundancy_resolver import CANASSwitchReasons
+from canaerospace.generic_redundancy_resolver import CANASGRRConfig as GrrConfig
+from canaerospace.generic_redundancy_resolver import CANASGRRInstance as Grr
+from canaerospace.generic_redundancy_resolver import CANASSwitchReasons
 
 
 @pytest.fixture

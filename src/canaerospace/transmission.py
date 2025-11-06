@@ -84,7 +84,7 @@ class TTScheduler:
 
 """
 How to use
-from src.canaerospace import directory
+from canaerospace import directory
 from
 def build_pitch_frame() -> Optional[CANASMessage]:
     param = directory.by_name("pitch")

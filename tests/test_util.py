@@ -1,7 +1,7 @@
-from src.canaerospace.constants import DUMP_BUF_LEN
-from src.canaerospace.driver import CANFlag
-from src.canaerospace.enums import DataType
-from src.canaerospace.frame import build
+from canaerospace.constants import DUMP_BUF_LEN
+from canaerospace.driver import CANFlag
+from canaerospace.enums import DataType
+from canaerospace.frame import build
 
 
 class TestDump:

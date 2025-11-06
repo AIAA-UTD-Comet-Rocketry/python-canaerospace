@@ -2,9 +2,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.canaerospace.enums import DataType, ServiceCode
-from src.canaerospace.frame import CANASMessage, build
-from src.canaerospace.services import NodeServiceHandler
+from canaerospace.enums import DataType, ServiceCode
+from canaerospace.frame import CANASMessage, build
+from canaerospace.services import NodeServiceHandler
 
 
 @pytest.fixture

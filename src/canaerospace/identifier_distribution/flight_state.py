@@ -1,6 +1,6 @@
 
-from src.canaerospace.datatypes import DataType
-from src.canaerospace.units import unit_map as units
+from canaerospace.datatypes import DataType
+from canaerospace.units import unit_map as units
 
 
 def get_flight_state_data_parameters() -> list[dict[str, int | float | str | DataType]]:

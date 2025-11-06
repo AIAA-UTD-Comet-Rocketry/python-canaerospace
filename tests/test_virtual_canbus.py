@@ -3,11 +3,11 @@ from collections.abc import Generator
 import can
 import pytest
 
-from src.canaerospace import CANASMessage
-from src.canaerospace.directory import IdentifierDirectory, ParameterDef, default_directory
-from src.canaerospace.enums import ServiceCode
-from src.canaerospace.frame import build, decode, encode
-from src.canaerospace.transport.virtual import get_bus
+from canaerospace import CANASMessage
+from canaerospace.directory import IdentifierDirectory, ParameterDef, default_directory
+from canaerospace.enums import ServiceCode
+from canaerospace.frame import build, decode, encode
+from canaerospace.transport.virtual import get_bus
 
 
 @pytest.fixture
