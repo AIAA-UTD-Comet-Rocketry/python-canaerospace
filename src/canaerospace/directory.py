@@ -5,7 +5,7 @@ from typing import Any
 
 from pint.registry import Quantity
 
-from src.canaerospace.identifier_distribution.flight_state import get_flight_state_data_parameters
+from canaerospace.identifier_distribution.flight_state import get_flight_state_data_parameters
 
 from .enums import DataType
 from .identifier_distribution.aircraft_engine import get_aircraft_engine_parameters

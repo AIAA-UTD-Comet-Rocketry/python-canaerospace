@@ -1,9 +1,9 @@
 import pytest
 
-from src.canaerospace.datatypes import PackingError, unpack
-from src.canaerospace.driver import CANFlag, CANFrame
-from src.canaerospace.enums import CANAeroMessageTypeID, DataType
-from src.canaerospace.frame import build, encode
+from canaerospace.datatypes import PackingError, unpack
+from canaerospace.driver import CANFlag, CANFrame
+from canaerospace.enums import CANAeroMessageTypeID, DataType
+from canaerospace.frame import build, encode
 from tests.conftest import IFACE_COUNT, MY_NODE_ID
 
 

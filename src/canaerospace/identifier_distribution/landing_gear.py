@@ -1,5 +1,5 @@
-from src.canaerospace.datatypes import DataType
-from src.canaerospace.units import unit_map as units
+from canaerospace.datatypes import DataType
+from canaerospace.units import unit_map as units
 
 
 #  @TODO Replace the norms unit with the correct unit per parameter

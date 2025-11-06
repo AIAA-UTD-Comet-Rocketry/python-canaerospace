@@ -1,6 +1,6 @@
-from src.canaerospace.directory import IdentifierDirectory, default_directory
-from src.canaerospace.enums import TransmissionInterval
-from src.canaerospace.transmission import TTEntry, TTSlot
+from canaerospace.directory import IdentifierDirectory, default_directory
+from canaerospace.enums import TransmissionInterval
+from canaerospace.transmission import TTEntry, TTSlot
 
 us12_5ms = TransmissionInterval.US_12_5MS
 us100ms = TransmissionInterval.US_100MS

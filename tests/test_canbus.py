@@ -1,8 +1,8 @@
 import can
 import pytest
 
-from src.canaerospace import DataType
-from src.canaerospace.frame import build, decode, encode
+from canaerospace import DataType
+from canaerospace.frame import build, decode, encode
 
 
 @pytest.fixture

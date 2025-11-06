@@ -1,6 +1,5 @@
 import can
-
-from src.canaerospace.transport import canbus_config
+from canaerospace.transport import canbus_config
 
 
 def get_bus():

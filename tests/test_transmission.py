@@ -2,10 +2,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.canaerospace import DataType
-from src.canaerospace.frame import build
-from src.canaerospace.transmission import TTSchedule, TTScheduler
-from src.canaerospace.transmission_slots import build_entries_for_builder
+from canaerospace import DataType
+from canaerospace.frame import build
+from canaerospace.transmission import TTSchedule, TTScheduler
+from canaerospace.transmission_slots import build_entries_for_builder
 
 
 @pytest.fixture

@@ -1,7 +1,7 @@
 import pytest
 
-from src.canaerospace.datatypes import PackingError, pack, unpack
-from src.canaerospace.enums import DataType
+from canaerospace.datatypes import PackingError, pack, unpack
+from canaerospace.enums import DataType
 
 
 class TestDatatypes:

@@ -1,5 +1,7 @@
 from collections.abc import Callable
 from unittest.mock import Mock, create_autospec
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -84,3 +86,25 @@ def generic_instance(mock_iface, mock_bus_adapter):
 
     inst = CANAerospaceInstance(config=config)
     return inst
+
+
+@pytest.fixture(autouse=True)
+def clean_sys_path_for_tests():
+    """
+    This fixture runs for every test and modifies sys.path to ensure
+    that `import src.canaerospace` will fail. This helps enforce
+    correct packaging and import patterns in tests.
+    The original sys.path is restored after each test.
+    """
+    original_sys_path = sys.path[:]
+    project_root = str(Path(__file__).parent.parent)
+    src_root = str(Path(__file__).parent.parent / "src")
+
+    # To simulate an installed environment, we need to remove the project's source
+    # directories from the Python path.
+    sys.path = [p for p in sys.path if p not in [project_root, src_root]]
+
+    yield
+
+    # Restore sys.path to avoid side effects on other tests
+    sys.path = original_sys_path
