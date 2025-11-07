@@ -1,7 +1,7 @@
-from collections.abc import Callable
-from unittest.mock import Mock, create_autospec
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from unittest.mock import Mock, create_autospec
 
 import pytest
 

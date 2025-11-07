@@ -1,6 +1,9 @@
 from __future__ import annotations
+
 from typing import Protocol
+
 from canaerospace.types import HookArgs, ParamCallbackArgs, ServicePollArgs, ServiceRequestArgs, ServiceResponseArgs
+
 
 class HookCallback(Protocol):
     def __call__(self, args: HookArgs) -> None: ...
