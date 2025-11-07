@@ -5,12 +5,11 @@ from typing import Any
 
 from pint.registry import Quantity
 
-from .identifier_distribution.flight_state import get_flight_state_data_parameters
-
 from .enums import DataType
 from .identifier_distribution.aircraft_engine import get_aircraft_engine_parameters
 from .identifier_distribution.electric_system_data import get_electric_system_data_parameters
 from .identifier_distribution.flight_controls import get_flight_controls_parameters
+from .identifier_distribution.flight_state import get_flight_state_data_parameters
 from .identifier_distribution.hydraulic_system_data import get_hydraulic_system_data
 from .identifier_distribution.landing_gear import get_landing_gear_system_data_parameters
 from .identifier_distribution.misc_data import get_misc_data_parameters
