@@ -28,7 +28,7 @@ def test_import_without_src_in_path():
         # This import should fail because 'src' is not a package available
         # to consumers. We use pytest.raises to assert that an ImportError occurs.
         with pytest.raises(ImportError):
-            pass
+            import src.canaerospace
     finally:
         # Restore sys.path to avoid side effects on other tests
         sys.path = original_sys_path
